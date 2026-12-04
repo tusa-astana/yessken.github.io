@@ -40,7 +40,6 @@ import { I18nService } from '../services/i18n.service';
       background: var(--tg-surface);
       border-top: 1px solid var(--tg-line);
       z-index: 999;
-      display: flex;
       justify-content: space-around;
       align-items: flex-end;
       padding: 0.5rem 0 env(safe-area-inset-bottom, 0);
