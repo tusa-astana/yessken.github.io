@@ -1,189 +1,131 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { TelegramService } from '../../core/services/telegram.service';
-import type { InterestCommunityReview, InterestGathering, InterestGatheringPreview, InterestGroup, InterestMember, InterestReport, InterestReportReason } from './interest.model';
+import { Injectable } from '@angular/core';
+
+export interface InterestGroup {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  memberCount: number;
+  isJoined: boolean;
+  url?: string;
+}
+
+export interface Gathering {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  place: string;
+  description: string;
+  joined: boolean;
+  attendeeCount: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class InterestsApiService {
-  private readonly http = inject(HttpClient);
-  private readonly telegram = inject(TelegramService);
-  private readonly base = environment.apiUrl?.replace(/\/$/, '') ?? '';
+  private mockGroups: InterestGroup[] = [
+    { id: '1', name: 'Настольные игры', description: 'Клуб настольных игр', icon: '🎲', memberCount: 342, isJoined: false, url: 'https://t.me/boardgames_astana' },
+    { id: '2', name: 'Программисты', description: 'Сообщество разработчиков', icon: '💻', memberCount: 1250, isJoined: false, url: 'https://t.me/devs_astana' },
+    { id: '3', name: 'Йога и фитнес', description: 'Здоровый образ жизни', icon: '🧘', memberCount: 567, isJoined: false, url: 'https://t.me/yoga_astana' },
+    { id: '4', name: 'Путешественники', description: 'Любители приключений', icon: '✈️', memberCount: 892, isJoined: false, url: 'https://t.me/travelers_astana' },
+    { id: '5', name: 'Фотография', description: 'Клуб фотографов', icon: '📸', memberCount: 456, isJoined: false, url: 'https://t.me/photographers_astana' },
+    { id: '6', name: 'Музыканты', description: 'Музыкальное сообщество', icon: '🎵', memberCount: 678, isJoined: false, url: 'https://t.me/musicians_astana' },
+  ];
 
   async load(): Promise<InterestGroup[]> {
-    try {
-      return await firstValueFrom(this.http.get<InterestGroup[]>(`${this.base}/api/interests`, { headers: this.headers() }));
-    } catch {
-      return [];
+    // Load from localStorage with fallback to mock data
+    const saved = localStorage.getItem('tusa-interests');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return this.mockGroups;
+      }
     }
+    return this.mockGroups;
   }
 
-  async loadUpcomingGatherings(): Promise<InterestGatheringPreview[] | null> {
-    try {
-      return await firstValueFrom(this.http.get<InterestGatheringPreview[]>(`${this.base}/api/interests/gatherings/upcoming`));
-    } catch {
-      return null;
-    }
-  }
-
-  async join(interestId: string, isAnonymous: boolean, openToMeet: boolean): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.put<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/membership`, {
-        isAnonymous,
-        openToMeet,
-      }, { headers: this.headers() }));
+  async join(groupId: string, hideProfile: boolean, openToMeet: boolean): Promise<boolean> {
+    const groups = await this.load();
+    const group = groups.find(g => g.id === groupId);
+    if (group) {
+      group.isJoined = true;
+      group.memberCount++;
+      localStorage.setItem('tusa-interests', JSON.stringify(groups));
       return true;
-    } catch {
-      return false;
     }
+    return false;
   }
 
-  async leave(interestId: string): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.delete<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/membership`, { headers: this.headers() }));
+  async leave(groupId: string): Promise<boolean> {
+    const groups = await this.load();
+    const group = groups.find(g => g.id === groupId);
+    if (group) {
+      group.isJoined = false;
+      group.memberCount = Math.max(1, group.memberCount - 1);
+      localStorage.setItem('tusa-interests', JSON.stringify(groups));
       return true;
-    } catch {
-      return false;
     }
+    return false;
   }
 
-  async setGatheringNotifications(interestId: string, enabled: boolean): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.put<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/notifications`, {
-        enabled,
-      }, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
+  async setGatheringNotifications(groupId: string, enabled: boolean): Promise<boolean> {
+    return true;
   }
 
-  async markGatheringNotificationRead(interestId: string, gatheringId: string): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.put<void>(
-        `${this.base}/api/interests/${encodeURIComponent(interestId)}/gatherings/${encodeURIComponent(gatheringId)}/notification/read`,
-        {}, { headers: this.headers() },
-      ));
-      return true;
-    } catch {
-      return false;
-    }
+  async markGatheringNotificationRead(groupId: string, gatheringId: string): Promise<boolean> {
+    return true;
   }
 
-  async members(interestId: string): Promise<InterestMember[] | null> {
-    if (!this.telegram.initData) return null;
-    try {
-      return await firstValueFrom(this.http.get<InterestMember[]>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/members`, { headers: this.headers() }));
-    } catch {
-      return null;
-    }
+  async members(groupId: string): Promise<any[]> {
+    return [
+      { telegramUserId: 'user1', firstName: 'Марат', lastName: 'К.' },
+      { telegramUserId: 'user2', firstName: 'Лена', lastName: 'А.' },
+      { telegramUserId: 'user3', firstName: 'Даня', lastName: 'С.' },
+    ];
   }
 
-  async report(interestId: string, targetTelegramUserId: number, reason: InterestReportReason, details: string): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.post<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/reports`, {
-        targetTelegramUserId,
-        reason,
-        details,
-      }, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
+  async report(groupId: string, userId: string, reason: string, details: string): Promise<boolean> {
+    return true;
   }
 
-  async createGathering(interestId: string, request: Pick<InterestGathering, 'title' | 'date' | 'time' | 'place' | 'details' | 'isOpen'>): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.post<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/gatherings`, request, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
+  async submitCommunity(data: any): Promise<boolean> {
+    const groups = await this.load();
+    groups.push({
+      id: String(groups.length + 1),
+      name: data.communityName,
+      description: data.communityDescription,
+      icon: '🆕',
+      memberCount: 1,
+      isJoined: true,
+      url: data.communityUrl,
+    });
+    localStorage.setItem('tusa-interests', JSON.stringify(groups));
+    return true;
   }
 
-  async submitCommunity(request: { title: string; description: string; platform: 'telegram' | 'reddit'; url: string; interestIds: string[] }): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.post<void>(`${this.base}/api/interests/communities`, request, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
+  async createGathering(groupId: string, data: any): Promise<Gathering> {
+    return {
+      id: String(Date.now()),
+      title: data.title,
+      date: data.date,
+      time: data.time,
+      place: data.place,
+      description: data.description,
+      joined: true,
+      attendeeCount: 1,
+    };
   }
 
-  async joinGathering(interestId: string, gatheringId: string): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.put<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/gatherings/${encodeURIComponent(gatheringId)}/attendance`, {}, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
+  async joinGathering(groupId: string, gatheringId: string): Promise<boolean> {
+    return true;
   }
 
-  async leaveGathering(interestId: string, gatheringId: string): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.delete<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/gatherings/${encodeURIComponent(gatheringId)}/attendance`, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
+  async leaveGathering(groupId: string, gatheringId: string): Promise<boolean> {
+    return true;
   }
 
-  async cancelGathering(interestId: string, gatheringId: string): Promise<boolean> {
-    if (!this.telegram.initData) return false;
-    try {
-      await firstValueFrom(this.http.delete<void>(`${this.base}/api/interests/${encodeURIComponent(interestId)}/gatherings/${encodeURIComponent(gatheringId)}`, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  async loadReports(): Promise<InterestReport[] | null> {
-    try {
-      return await firstValueFrom(this.http.get<InterestReport[]>(`${this.base}/api/admin/interest-reports`, { headers: this.headers() }));
-    } catch {
-      return null;
-    }
-  }
-
-  async reviewReport(reportId: string, action: 'dismiss' | 'suspend'): Promise<boolean> {
-    try {
-      await firstValueFrom(this.http.post<void>(`${this.base}/api/admin/interest-reports/${encodeURIComponent(reportId)}/review`, { action }, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  async loadPendingCommunities(): Promise<InterestCommunityReview[] | null> {
-    try {
-      return await firstValueFrom(this.http.get<InterestCommunityReview[]>(`${this.base}/api/admin/interest-communities`, { headers: this.headers() }));
-    } catch {
-      return null;
-    }
-  }
-
-  async reviewCommunity(communityId: string, action: 'approve' | 'reject'): Promise<boolean> {
-    try {
-      await firstValueFrom(this.http.post<void>(`${this.base}/api/admin/interest-communities/${encodeURIComponent(communityId)}/review`, { action }, { headers: this.headers() }));
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  private headers(): HttpHeaders {
-    const initData = this.telegram.initData;
-    return initData ? new HttpHeaders({ 'X-Telegram-Init-Data': initData }) : new HttpHeaders();
+  async cancelGathering(groupId: string, gatheringId: string): Promise<boolean> {
+    return true;
   }
 }
