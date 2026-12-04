@@ -31,6 +31,15 @@ import { I18nService } from '../services/i18n.service';
             <li><a routerLink="/meetups">Вместе</a></li>
           </ul>
         </div>
+        <div class="footer-section">
+          <h4>Развлечения</h4>
+          <ul>
+            <li><a routerLink="/roulette">🎰 Удачи!</a></li>
+            <li><a routerLink="/discover">🔍 Discover</a></li>
+            <li><a routerLink="/badges">🏆 Достижения</a></li>
+            <li><a routerLink="/social">👥 Друзья</a></li>
+          </ul>
+        </div>
       </div>
       <div class="footer-bottom">
         <p>&copy; 2026 TUSA. {{ i18n.t('footer.madeWith') }} ❤️</p>
@@ -53,7 +62,7 @@ import { I18nService } from '../services/i18n.service';
       max-width: 1200px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 2rem;
       margin-bottom: 2rem;
     }
