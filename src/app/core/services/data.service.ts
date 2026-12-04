@@ -35,9 +35,10 @@ export class DataService {
       }
       return of(list);
     }));
-    return of(this.mock.getEvents()).pipe(
-      switchMap((list) => (category ? of(list.filter((e) => e.category === category)) : of(list)))
-    );
+    // Frontend-only: return mock data immediately
+    let list = this.mock.getEvents();
+    if (category) list = list.filter((e) => e.category === category);
+    return of(list);
   }
 
   getPastEvents(): Observable<EventItem[]> {
