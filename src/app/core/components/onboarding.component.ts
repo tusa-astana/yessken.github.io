@@ -1,11 +1,12 @@
 import { Component, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { I18nService } from '../services/i18n.service';
 
 @Component({
   selector: 'app-onboarding',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   template: `
     @if (showOnboarding()) {
       <div class="onboarding-overlay">
@@ -36,8 +37,8 @@ import { I18nService } from '../services/i18n.service';
                     <div class="feature-item">🔍 {{ i18n.t('onboarding.feature3') }}</div>
                   </div>
                   <div class="button-group">
-                    <button type="button" class="secondary-btn" (click)="prevStep()">Back</button>
-                    <button type="button" class="primary-btn" (click)="nextStep()">Next</button>
+                    <button type="button" class="secondary-btn" (click)="prevStep()">{{ i18n.t('onboarding.back') || 'Назад' }}</button>
+                    <button type="button" class="primary-btn" (click)="nextStep()">{{ i18n.t('onboarding.next') || 'Далее' }}</button>
                   </div>
                 </div>
               }
@@ -54,8 +55,8 @@ import { I18nService } from '../services/i18n.service';
                     <div class="feature-item">📢 {{ i18n.t('onboarding.feature6') }}</div>
                   </div>
                   <div class="button-group">
-                    <button type="button" class="secondary-btn" (click)="prevStep()">Back</button>
-                    <button type="button" class="primary-btn" (click)="nextStep()">Next</button>
+                    <button type="button" class="secondary-btn" (click)="prevStep()">{{ i18n.t('onboarding.back') || 'Назад' }}</button>
+                    <button type="button" class="primary-btn" (click)="nextStep()">{{ i18n.t('onboarding.next') || 'Далее' }}</button>
                   </div>
                 </div>
               }
@@ -67,10 +68,10 @@ import { I18nService } from '../services/i18n.service';
                   <h2>{{ i18n.t('onboarding.readyTitle') }}</h2>
                   <p>{{ i18n.t('onboarding.readyDesc') }}</p>
                   <div class="cta-links">
-                    <a href="/events" class="cta-link" (click)="dismiss()">
+                    <a routerLink="/events" class="cta-link" (click)="dismiss()">
                       📅 {{ i18n.t('onboarding.exploreEvents') }}
                     </a>
-                    <a href="/interests" class="cta-link" (click)="dismiss()">
+                    <a routerLink="/interests" class="cta-link" (click)="dismiss()">
                       🎨 {{ i18n.t('onboarding.exploreInterests') }}
                     </a>
                   </div>

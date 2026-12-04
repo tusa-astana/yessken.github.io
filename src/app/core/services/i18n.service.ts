@@ -243,7 +243,9 @@ export type TranslationKey =
   | 'onboarding.readyDesc'
   | 'onboarding.exploreEvents'
   | 'onboarding.exploreInterests'
-  | 'onboarding.finish';
+  | 'onboarding.finish'
+  | 'onboarding.back'
+  | 'onboarding.next';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   ru: {
@@ -488,6 +490,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'onboarding.exploreEvents': 'Смотреть события',
     'onboarding.exploreInterests': 'Выбрать интересы',
     'onboarding.finish': 'Начать',
+    'onboarding.back': 'Назад',
+    'onboarding.next': 'Далее',
   },
   kz: {
     'nav.events': 'Іс-шақтар',
@@ -731,6 +735,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'onboarding.exploreEvents': 'Іс-шақтарды қарау',
     'onboarding.exploreInterests': 'Қызығушылықтарды таңдау',
     'onboarding.finish': 'Басты',
+    'onboarding.back': 'Артқа',
+    'onboarding.next': 'Келесі',
   },
   en: {
     'nav.events': 'Events',
@@ -974,6 +980,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'onboarding.exploreEvents': 'Browse Events',
     'onboarding.exploreInterests': 'Pick Interests',
     'onboarding.finish': 'Start',
+    'onboarding.back': 'Back',
+    'onboarding.next': 'Next',
   },
 };
 
