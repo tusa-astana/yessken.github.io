@@ -2,8 +2,9 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="refresh" content="0; url=./" />
   <title>TUSA — сходки Астаны</title>
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, s-maxage=0">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,18 +15,29 @@
   <meta name="apple-mobile-web-app-title" content="TUSA">
   <meta name="mobile-web-app-capable" content="yes">
   <base href="/">
-  <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
-  <link rel="manifest" href="manifest.webmanifest?v=2">
+  <link rel="icon" type="image/x-icon" href="favicon.ico?t=2026120407">
+  <link rel="manifest" href="manifest.webmanifest?t=2026120407">
   <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23176b4a' width='192' height='192'/><text x='96' y='140' font-size='120' font-weight='bold' text-anchor='middle' fill='white' font-family='Arial'>TUSA</text></svg>">
-  <!-- Leaflet CSS (required for tile/marker rendering, incl. mobile) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css?v=2" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css?t=2026120407" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
-    // Prevent caching of HTML
+    // Clear ALL service workers and caches immediately
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(registrations => {
+        for(let registration of registrations) {
+          registration.unregister();
+        }
+      });
+    }
     if ('caches' in window) {
       caches.keys().then(names => {
         names.forEach(name => caches.delete(name));
       });
+    }
+    // Force reload if cached
+    if (window.location.hash === '#nocache') {
+      window.location.hash = '';
+      window.location.reload();
     }
   </script>
 </head>
@@ -42,7 +54,7 @@
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('service-worker.js?v=' + Date.now()).catch(() => {});
+        navigator.serviceWorker.register('service-worker.js?t=' + Date.now()).catch(() => {});
       });
     }
   </script>
