@@ -193,9 +193,10 @@ import type { EventItem } from '../../core/types/event.model';
       .card-wrapper { position: relative; }
       .card { display: block; overflow: hidden; border: 1px solid var(--tg-line); border-radius: 16px; background: var(--tg-surface); color: var(--tg-text); text-decoration: none; box-shadow: 0 2px 8px rgba(20,35,25,.035); transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .2s ease, border-color .2s ease; cursor: pointer; }
       .card:active { transform: scale(0.98); }
-      .card-media { position: relative; aspect-ratio: 1.72; overflow: hidden; background: color-mix(in srgb, var(--tg-button) 10%, var(--tg-surface)); }
+      .card-media { position: relative; aspect-ratio: 1.72; overflow: hidden; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
       .card img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1), filter .3s ease; }
       .card:hover img { transform: scale(1.08) rotate(0.5deg); filter: saturate(1); }
+      .card-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.3)); pointer-events: none; }
       .image-fallback { display: grid; width: 100%; height: 100%; align-content: end; gap: .35rem; box-sizing: border-box; padding: 1rem; background: radial-gradient(ellipse at 82% 18%, color-mix(in srgb, var(--tg-button) 33%, transparent), transparent 42%), linear-gradient(140deg, #1a2831, #243e43 55%, #17232d); color: #f4f4ed; }
       .image-fallback span { color: #d3ded7; font-size: .58rem; font-weight: 800; letter-spacing: .16em; }
       .image-fallback strong { max-width: 90%; font-size: clamp(1.15rem, 3vw, 2rem); line-height: 1.1; text-transform: uppercase; }
@@ -210,11 +211,11 @@ import type { EventItem } from '../../core/types/event.model';
       .price { margin: 0; color: var(--tg-muted); font-size: .68rem; line-height: 1.35; }
       .card-arrow { display: grid; flex: 0 0 auto; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--tg-button) 9%, transparent); color: var(--tg-button); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
       .card:hover .card-arrow { background: color-mix(in srgb, var(--tg-button) 20%, transparent); transform: translateX(4px); }
-      .card-actions { position: absolute; top: .65rem; right: .65rem; display: flex; gap: .35rem; z-index: 10; }
-      .action-button { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.95); cursor: pointer; padding: 0; font-size: 1rem; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
-      .action-button:hover { transform: scale(1.1); background: rgba(255, 255, 255, 1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
-      .action-button:active { transform: scale(0.95); }
-      .heart-button.active { animation: heartBeat 0.3s ease; }
+      .card-actions { position: absolute; top: 0.65rem; right: 0.65rem; display: flex; gap: 0.5rem; z-index: 10; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.3)); }
+      .action-button { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.98); cursor: pointer; padding: 0; font-size: 1.1rem; transition: all 0.2s ease; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); backdrop-filter: blur(4px); }
+      .action-button:hover { transform: scale(1.15); background: rgba(255, 255, 255, 1); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3); }
+      .action-button:active { transform: scale(0.9); }
+      .heart-button.active { animation: heartBeat 0.5s ease; }
       @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
       .engagement-section { max-width: 1200px; margin: 2rem auto 0; padding: 0 1.25rem; animation: fadeIn 0.5s ease-out; }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
