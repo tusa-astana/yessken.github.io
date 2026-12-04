@@ -27,6 +27,7 @@ import { I18nService } from '../services/i18n.service';
             <li><a routerLink="/events">События</a></li>
             <li><a routerLink="/favorites">❤️ {{ i18n.t('nav.favorites') }}</a></li>
             <li><a routerLink="/trending">🔥 Популярное</a></li>
+            <li><a routerLink="/analytics">📊 Статистика</a></li>
             <li><a routerLink="/meetups">Вместе</a></li>
           </ul>
         </div>
