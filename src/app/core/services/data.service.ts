@@ -8,12 +8,13 @@ import { environment } from '../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class DataService {
   private get useApi(): boolean {
+    // For now, always use mock data (frontend-only app)
+    // Can be overridden with ?api=1 for testing
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('mock') === '1' && params.get('api') !== '1') return false;
       if (params.get('api') === '1') return true;
     }
-    return !!environment.apiUrl?.trim() || !environment.production;
+    return false;
   }
 
   constructor(
