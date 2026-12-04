@@ -8,12 +8,14 @@ import { FavoritesService } from '../../core/services/favorites.service';
 import { ShareService } from '../../core/services/share.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EventUtilsService } from '../../core/services/event-utils.service';
+import { ActivityFeedComponent } from '../../core/components/activity-feed.component';
+import { StreaksDisplayComponent } from '../../core/components/streaks-display.component';
 import type { EventItem } from '../../core/types/event.model';
 
 @Component({
   selector: 'app-events-list',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent],
   template: `
     <div class="events-list">
       <header class="hero">
@@ -32,6 +34,13 @@ import type { EventItem } from '../../core/types/event.model';
           <p><strong>Бесплатный RSVP</strong><br />Билет и условия входа уточняйте у организатора.</p>
         </aside>
       </header>
+
+      <!-- Engagement Features -->
+      <div class="engagement-section">
+        <app-activity-feed />
+        <app-streaks-display />
+      </div>
+
       <section class="discovery" aria-labelledby="discovery-title">
         <div class="discovery-heading">
           <div><p class="section-kicker">{{ i18n.brandCity().toUpperCase() }}</p><h2 id="discovery-title">{{ historyView() ? i18n.t('events.archive') : i18n.t('events.allTitle') }}</h2></div>
@@ -186,6 +195,8 @@ import type { EventItem } from '../../core/types/event.model';
       .action-button:active { transform: scale(0.95); }
       .heart-button.active { animation: heartBeat 0.3s ease; }
       @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+      .engagement-section { max-width: 1200px; margin: 2rem auto 0; padding: 0 1.25rem; animation: fadeIn 0.5s ease-out; }
+      @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       @media (min-width: 700px) {
         .events-list { padding: 2rem clamp(1.5rem, 4vw, 3rem) 4rem; }
         .hero { grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: end; gap: 2rem; padding: 1.5rem 0 1.7rem; }
