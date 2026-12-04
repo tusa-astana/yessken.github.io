@@ -6,6 +6,7 @@ import { I18nService } from './core/services/i18n.service';
 import type { TranslationKey } from './core/services/i18n.service';
 import { ThemeService } from './core/services/theme.service';
 import { TelegramService } from './core/services/telegram.service';
+import { PwaService } from './core/services/pwa.service';
 import { FooterComponent } from './core/components/footer.component';
 import { OnboardingComponent } from './core/components/onboarding.component';
 
@@ -25,6 +26,7 @@ export class App implements OnInit {
   protected readonly telegram = inject(TelegramService);
   protected readonly i18n = inject(I18nService);
   protected readonly theme = inject(ThemeService);
+  private readonly pwa = inject(PwaService);
   protected readonly breadcrumbs = signal<Breadcrumb[]>([]);
   protected readonly activeTab = signal<'interests' | 'events' | 'calendar' | 'meetups' | 'profile' | null>('interests');
   protected readonly garlandBulbs = Array.from({ length: 14 }, (_, index) => index);
