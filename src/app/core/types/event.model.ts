@@ -32,6 +32,8 @@ export interface EventItem {
   goingCount?: number;
   /** Текущий пользователь нажал «Я пойду» (приходит с API) */
   userGoing?: boolean;
+  /** Горячее событие - показывать с анимациями */
+  isHot?: boolean;
   ticketCategories?: TicketCategory[];
 }
 

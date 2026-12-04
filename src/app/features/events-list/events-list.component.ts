@@ -10,12 +10,14 @@ import { ToastService } from '../../core/services/toast.service';
 import { EventUtilsService } from '../../core/services/event-utils.service';
 import { ActivityFeedComponent } from '../../core/components/activity-feed.component';
 import { StreaksDisplayComponent } from '../../core/components/streaks-display.component';
+import { HotEventsComponent } from '../../core/components/hot-events.component';
+import { NearbyPlacesComponent } from '../../core/components/nearby-places.component';
 import type { EventItem } from '../../core/types/event.model';
 
 @Component({
   selector: 'app-events-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent],
+  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent],
   template: `
     <div class="events-list">
       <header class="hero">
@@ -34,6 +36,12 @@ import type { EventItem } from '../../core/types/event.model';
           <p><strong>Бесплатный RSVP</strong><br />Билет и условия входа уточняйте у организатора.</p>
         </aside>
       </header>
+
+      <!-- Hot Events с анимациями -->
+      <app-hot-events />
+
+      <!-- Nearby Places по районам -->
+      <app-nearby-places />
 
       <!-- Engagement Features -->
       <div class="engagement-section">
