@@ -275,7 +275,12 @@ export class EventsListComponent implements OnInit, OnDestroy {
   private loadEvents(isHistory: boolean): void {
     this.loading.set(true);
     const request = isHistory ? this.data.getPastEvents() : this.data.getEvents();
-    request.subscribe((list) => { this.events.set(list); this.loading.set(false); });
+    request.subscribe((list) => {
+      this.events.set(list);
+      this.loading.set(false);
+    });
+    // Failsafe: stop loading after 3 seconds
+    setTimeout(() => this.loading.set(false), 3000);
   }
 
   onSearchInput(value: string): void {
