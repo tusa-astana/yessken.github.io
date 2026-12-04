@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'interests' },
+  { path: '', pathMatch: 'full', redirectTo: 'events' },
   { path: 'interests', loadComponent: () => import('./features/interests/interests.component').then((m) => m.InterestsComponent) },
   { path: 'events', loadComponent: () => import('./features/events-list/events-list.component').then((m) => m.EventsListComponent) },
   { path: 'events/:id', loadComponent: () => import('./features/event-detail/event-detail.component').then((m) => m.EventDetailComponent) },
