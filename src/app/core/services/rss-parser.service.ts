@@ -85,8 +85,8 @@ export class RssParserService {
       if (parsedDate && this.isTooOld(parsedDate, source.maxAgeDays)) return;
 
       const rawTime = raw?.time || raw?.event_time || raw?.time_start;
-      const place = raw?.place || raw?.venue || source.place ?? null;
-      const address = raw?.address || source.address ?? null;
+      const place = (raw?.place || raw?.venue || source.place) ?? null;
+      const address = (raw?.address || source.address) ?? null;
 
       events.push({
         title: String(title).trim(),

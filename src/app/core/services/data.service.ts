@@ -108,7 +108,7 @@ export class DataService {
   }
 
   sendEventAnnouncement(event: TransportEventItem): Observable<void> {
-    return this.api.sendEventAnnouncement(event);
+    return this.api.sendEventAnnouncement({ ...event, isPublicEvent: event.isPublicEvent ?? false });
   }
 
   getTelegramGroups(): Observable<TelegramGroupItem[]> {
