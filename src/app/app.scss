@@ -17,29 +17,48 @@
   min-height: 100dvh;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
-.shell { position: relative; isolation: isolate; min-height: 100dvh; background: transparent; color: var(--tg-text); }
-.topbar { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 1.5rem; height: 64px; padding: 0 clamp(1rem, 4vw, 3.5rem); background: color-mix(in srgb, var(--tg-bg) 92%, transparent); border-bottom: 1px solid var(--tg-line); backdrop-filter: blur(16px); }
-.brand { flex: 0 0 auto; display: flex; align-items: baseline; gap: .45rem; color: var(--tg-text); text-decoration: none; letter-spacing: .11em; }
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.shell { position: relative; isolation: isolate; min-height: 100dvh; background: transparent; color: var(--tg-text); animation: pageEnter 0.4s ease-out; }
+.topbar { position: sticky; top: 0; z-index: 90; display: flex; align-items: center; gap: 1.5rem; height: 64px; padding: 0 clamp(1rem, 4vw, 3.5rem); background: color-mix(in srgb, var(--tg-bg) 92%, transparent); border-bottom: 1px solid var(--tg-line); backdrop-filter: blur(16px); transition: all 0.3s ease; }
+.brand { flex: 0 0 auto; display: flex; align-items: baseline; gap: .45rem; color: var(--tg-text); text-decoration: none; letter-spacing: .11em; transition: color 0.2s ease; }
+.brand:hover { color: var(--tg-button); }
 .brand strong { font-size: 1.05rem; font-weight: 850; }
 .brand span { color: var(--holiday-red); font-size: .61rem; font-weight: 750; letter-spacing: .12em; }
 .desktop-nav { display: none; }
 .topbar-right { display: flex; align-items: center; gap: .55rem; margin-left: auto; }
-.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; padding: 0; border: 1px solid var(--tg-line); border-radius: 50%; background: var(--tg-surface); color: var(--tg-text); font: inherit; font-size: 1rem; cursor: pointer; transition: border-color .16s ease, transform .16s ease; }
-.theme-toggle:hover { border-color: var(--tg-button); transform: translateY(-1px); }
-.lang-switcher { display: inline-flex; gap: .1rem; padding: .17rem; border: 1px solid var(--tg-line); border-radius: 999px; background: var(--tg-surface); }
-.lang-switcher button { min-width: 2.5rem; min-height: 2.5rem; border: 0; background: transparent; color: var(--tg-muted); border-radius: 999px; padding: .34rem .42rem; font: inherit; font-size: .61rem; font-weight: 750; letter-spacing: .04em; cursor: pointer; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; padding: 0; border: 1px solid var(--tg-line); border-radius: 50%; background: var(--tg-surface); color: var(--tg-text); font: inherit; font-size: 1rem; cursor: pointer; transition: border-color .16s ease, transform .16s ease, background 0.2s ease; }
+.theme-toggle:hover { border-color: var(--tg-button); transform: translateY(-1px); background: color-mix(in srgb, var(--tg-button) 5%, var(--tg-surface)); }
+.lang-switcher { display: inline-flex; gap: .1rem; padding: .17rem; border: 1px solid var(--tg-line); border-radius: 999px; background: var(--tg-surface); transition: all 0.2s ease; }
+.lang-switcher button { min-width: 2.5rem; min-height: 2.5rem; border: 0; background: transparent; color: var(--tg-muted); border-radius: 999px; padding: .34rem .42rem; font: inherit; font-size: .61rem; font-weight: 750; letter-spacing: .04em; cursor: pointer; transition: all 0.2s ease; }
 .lang-switcher button.active { background: var(--tg-button); color: var(--tg-button-text); }
-.content { min-height: calc(100dvh - 64px); padding: 0 0 calc(5.4rem + env(safe-area-inset-bottom)); }
+.content { min-height: calc(100dvh - 64px); padding: 0 0 calc(5.4rem + env(safe-area-inset-bottom)); animation: fadeIn 0.3s ease-out; }
 .breadcrumbs { display: flex; align-items: center; gap: .5rem; min-height: 42px; max-width: 1280px; margin: 0 auto; padding: 0 1.1rem; overflow-x: auto; color: var(--tg-muted); font-size: .72rem; white-space: nowrap; scrollbar-width: none; }
 .breadcrumbs::-webkit-scrollbar { display: none; }
-.breadcrumbs a { color: var(--tg-button); text-decoration: none; }
+.breadcrumbs a { color: var(--tg-button); text-decoration: none; transition: all 0.2s ease; }
+.breadcrumbs a:hover { opacity: 0.8; transform: translateX(2px); }
 .breadcrumbs a:focus-visible, .desktop-nav a:focus-visible, .bottom-nav a:focus-visible, .brand:focus-visible { outline: 2px solid var(--tg-button); outline-offset: 3px; border-radius: 4px; }
 .breadcrumb-separator { opacity: .42; }
-.bottom-nav { position: fixed; inset: auto 0 0; z-index: 100; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .35rem .4rem calc(.4rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--tg-surface) 94%, transparent); border-top: 1px solid var(--tg-line); backdrop-filter: blur(18px); }
-.bottom-nav a { display: grid; min-width: 0; min-height: 44px; place-items: center; padding: .35rem .1rem; color: var(--tg-muted); text-decoration: none; text-align: center; font-size: .68rem; font-weight: 650; white-space: nowrap; }
-.bottom-nav a.active { color: var(--tg-button); }
+.bottom-nav { position: fixed; inset: auto 0 0; z-index: 100; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: .35rem .4rem calc(.4rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--tg-surface) 94%, transparent); border-top: 1px solid var(--tg-line); backdrop-filter: blur(18px); animation: slideInUp 0.4s ease-out; }
+.bottom-nav a { display: grid; min-width: 0; min-height: 44px; place-items: center; padding: .35rem .1rem; color: var(--tg-muted); text-decoration: none; text-align: center; font-size: .68rem; font-weight: 650; white-space: nowrap; transition: all 0.2s ease; }
+.bottom-nav a.active { color: var(--tg-button); transform: scale(1.05); }
+.bottom-nav a:active { transform: scale(0.95); }
 h1, h2, h3 { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: -.035em; }
 button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }

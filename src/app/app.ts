@@ -7,6 +7,7 @@ import type { TranslationKey } from './core/services/i18n.service';
 import { ThemeService } from './core/services/theme.service';
 import { TelegramService } from './core/services/telegram.service';
 import { FooterComponent } from './core/components/footer.component';
+import { OnboardingComponent } from './core/components/onboarding.component';
 
 interface Breadcrumb {
   key: TranslationKey;
@@ -15,7 +16,7 @@ interface Breadcrumb {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, FooterComponent],
+  imports: [RouterOutlet, RouterLink, FooterComponent, OnboardingComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',

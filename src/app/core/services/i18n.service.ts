@@ -222,7 +222,25 @@ export type TranslationKey =
   | 'footer.supportTitle'
   | 'footer.donate'
   | 'footer.madeWith'
-  | 'footer.note';
+  | 'footer.note'
+  | 'onboarding.welcome'
+  | 'onboarding.subtitle'
+  | 'onboarding.getStarted'
+  | 'onboarding.discoverTitle'
+  | 'onboarding.discoverDesc'
+  | 'onboarding.feature1'
+  | 'onboarding.feature2'
+  | 'onboarding.feature3'
+  | 'onboarding.friendsTitle'
+  | 'onboarding.friendsDesc'
+  | 'onboarding.feature4'
+  | 'onboarding.feature5'
+  | 'onboarding.feature6'
+  | 'onboarding.readyTitle'
+  | 'onboarding.readyDesc'
+  | 'onboarding.exploreEvents'
+  | 'onboarding.exploreInterests'
+  | 'onboarding.finish';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   ru: {
@@ -446,6 +464,24 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'footer.donate': 'Поддержать разработчика',
     'footer.madeWith': 'Сделано с',
     'footer.note': 'Это социальное приложение, сосредоточенное на поиске друзей и веселье. Все данные хранятся в браузере.',
+    'onboarding.welcome': 'Добро пожаловать в TUSA',
+    'onboarding.subtitle': 'Приложение для поиска событий и друзей в Астане',
+    'onboarding.getStarted': 'Начнём',
+    'onboarding.discoverTitle': 'Открывайте события',
+    'onboarding.discoverDesc': 'Ищите интересные мероприятия в городе по категориям, датам и цене',
+    'onboarding.feature1': 'Поиск по названию, месту или описанию',
+    'onboarding.feature2': 'Карта города с событиями рядом',
+    'onboarding.feature3': 'Фильтры по дате и цене',
+    'onboarding.friendsTitle': 'Встречайте друзей',
+    'onboarding.friendsDesc': 'Найди единомышленников через интересы и события',
+    'onboarding.feature4': 'Встречи участников по интересам',
+    'onboarding.feature5': 'Профиль и предпочтения',
+    'onboarding.feature6': 'Сообщества в Telegram',
+    'onboarding.readyTitle': 'Вы готовы!',
+    'onboarding.readyDesc': 'Выберите, с чего начать',
+    'onboarding.exploreEvents': 'Смотреть события',
+    'onboarding.exploreInterests': 'Выбрать интересы',
+    'onboarding.finish': 'Начать',
   },
   kz: {
     'nav.events': 'Іс-шақтар',
@@ -668,6 +704,24 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'footer.donate': 'Әзіргі жағдайда өндіктерді қолдау',
     'footer.madeWith': 'Жасалған',
     'footer.note': 'Бұл достарды іздеу және қызықты ұтпаста ойналаудың негіздесінде жасалған социалды қолданба. Барлық деректер браузерде сақталады.',
+    'onboarding.welcome': 'TUSA-ға қош келдіңіз',
+    'onboarding.subtitle': 'Астанада іс-шақтар мен достарды іздеу үшін қолданба',
+    'onboarding.getStarted': 'Бастайық',
+    'onboarding.discoverTitle': 'Іс-шақтарды ашыңыз',
+    'onboarding.discoverDesc': 'Категориялар, күндер және баға бойынша қаланың қызықты іс-шақтарын іздеңіз',
+    'onboarding.feature1': 'Атау, орын немесе сипаттама бойынша іздеу',
+    'onboarding.feature2': 'Іс-шақтары бар қала картасы',
+    'onboarding.feature3': 'Күн және баға бойынша сүзгілер',
+    'onboarding.friendsTitle': 'Достарды сөйлесіңіз',
+    'onboarding.friendsDesc': 'Қызығушылықтар мен іс-шақтар арқылы бір ойдағы адамдарын табыңыз',
+    'onboarding.feature4': 'Қызығушылық бойынша қатысушылар кездесулері',
+    'onboarding.feature5': 'Профиль және ұйғарымдар',
+    'onboarding.feature6': 'Telegram ұдайлары',
+    'onboarding.readyTitle': 'Сіз дайын сыз!',
+    'onboarding.readyDesc': 'Бастау үшін таңдаңыз',
+    'onboarding.exploreEvents': 'Іс-шақтарды қарау',
+    'onboarding.exploreInterests': 'Қызығушылықтарды таңдау',
+    'onboarding.finish': 'Басты',
   },
   en: {
     'nav.events': 'Events',
@@ -890,6 +944,24 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'footer.donate': 'Support the developer',
     'footer.madeWith': 'Made with',
     'footer.note': 'This is a social app focused on finding friends and having fun. All data is stored in your browser.',
+    'onboarding.welcome': 'Welcome to TUSA',
+    'onboarding.subtitle': 'An app for discovering events and friends in Astana',
+    'onboarding.getStarted': 'Get Started',
+    'onboarding.discoverTitle': 'Discover Events',
+    'onboarding.discoverDesc': 'Find interesting events in the city by category, date, and price',
+    'onboarding.feature1': 'Search by name, location, or description',
+    'onboarding.feature2': 'City map with nearby events',
+    'onboarding.feature3': 'Filter by date and price',
+    'onboarding.friendsTitle': 'Meet Friends',
+    'onboarding.friendsDesc': 'Find like-minded people through interests and events',
+    'onboarding.feature4': 'Meetups for interest groups',
+    'onboarding.feature5': 'Profile and preferences',
+    'onboarding.feature6': 'Telegram communities',
+    'onboarding.readyTitle': 'You\'re Ready!',
+    'onboarding.readyDesc': 'Choose where to start',
+    'onboarding.exploreEvents': 'Browse Events',
+    'onboarding.exploreInterests': 'Pick Interests',
+    'onboarding.finish': 'Start',
   },
 };
 
