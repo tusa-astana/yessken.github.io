@@ -715,7 +715,7 @@ export class MockDataService {
       lng: 71.4712,
       category: 'развлечения',
       price: 7500,
-      imageUrl: 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=1200&h=700&fit=crop',
+      imageUrl: 'https://images.unsplash.com/photo-1519904981063-b0cf448d479e?w=400&h=250&fit=crop&q=60',
       organizerName: 'Astana Hotel',
       isDemo: true,
       isHot: true,
