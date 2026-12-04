@@ -214,7 +214,10 @@ export type TranslationKey =
   | 'orders.tickets'
   | 'orders.events'
   | 'orders.createNew'
-  | 'orders.noOrders';
+  | 'orders.noOrders'
+  | 'donation.title'
+  | 'donation.message'
+  | 'donation.button';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   ru: {
@@ -430,6 +433,9 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'orders.events': 'События',
     'orders.createNew': 'Разместить новое событие',
     'orders.noOrders': 'Заказов по вашим событиям пока нет. Для доступа откройте TUSA из Telegram.',
+    'donation.title': 'Поддержи проект',
+    'donation.message': 'Если TUSA помогла найти интересное событие или друзей, можешь поддержать развитие приложения.',
+    'donation.button': 'Поддержать',
   },
   kz: {
     'nav.events': 'Іс-шақтар',
@@ -644,6 +650,9 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'orders.events': 'Іс-шақтар',
     'orders.createNew': 'Жаңа іс-шақты орналастыру',
     'orders.noOrders': 'Сіздің іс-шақтарыңыз бойынша тапсырыстар әлі жоқ. TUSA-ға Telegram арқылы кіріңіз.',
+    'donation.title': 'Жобаны қолдау',
+    'donation.message': 'Егер TUSA сізге қызықты іс-шақтыны немесе достарды табуға көмектесті болса, қолданбаның дамуын қолдай аласыз.',
+    'donation.button': 'Қолдау',
   },
   en: {
     'nav.events': 'Events',
@@ -858,6 +867,9 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'orders.events': 'Events',
     'orders.createNew': 'Publish a new event',
     'orders.noOrders': 'There are no orders for your events yet. Open TUSA from Telegram to access this view.',
+    'donation.title': 'Support the project',
+    'donation.message': 'If TUSA helped you find interesting events or friends, you can support the app development.',
+    'donation.button': 'Support us',
   },
 };
 

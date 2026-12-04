@@ -3,12 +3,13 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TelegramService } from '../../core/services/telegram.service';
 import { DataService } from '../../core/services/data.service';
+import { DonationComponent } from '../../core/components/donation.component';
 import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '../../core/types/event.model';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, DonationComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="profile-page">
@@ -109,6 +110,8 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
       } @else if (adminToolsLoading()) {
         <p class="admin-check" role="status">Проверяем доступ администратора… Если API просыпается, проверка повторится автоматически.</p>
       }
+
+      <app-donation />
     </main>
   `,
   styles: [`
