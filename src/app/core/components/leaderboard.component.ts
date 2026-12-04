@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DataService } from '../services/data.service';
 
@@ -16,6 +16,7 @@ interface LeaderboardEntry {
   avatar: string;
   eventsAttended: number;
   streakDays: number;
+  isCurrentUser?: boolean;
 }
 
 @Component({
@@ -31,8 +32,8 @@ interface LeaderboardEntry {
 
       <div class="leaderboard-content">
         <div class="leaderboard-list">
-          @for (entry of leaderboard; track entry.rank) {
-            <div class="leaderboard-item" [class.top-3]="entry.rank <= 3">
+          @for (entry of leaderboard(); track entry.rank) {
+            <div class="leaderboard-item" [class.top-3]="entry.rank <= 3" [class.current-user]="entry.isCurrentUser">
               <div class="rank-badge">
                 @if (entry.rank === 1) {
                   🥇
@@ -48,7 +49,7 @@ interface LeaderboardEntry {
               <div class="user-info">
                 <div class="avatar">{{ entry.avatar }}</div>
                 <div class="user-details">
-                  <h4>{{ entry.name }}</h4>
+                  <h4>{{ entry.name }} @if (entry.isCurrentUser) { <span class="you">(Ты)</span> }</h4>
                   <p class="stats">
                     📍 {{ entry.eventsAttended }} событий
                     <span class="separator">•</span>
@@ -70,7 +71,7 @@ interface LeaderboardEntry {
             <div class="stat-icon">👥</div>
             <div class="stat-content">
               <h4>Активных юзеров</h4>
-              <p class="stat-value">1,254</p>
+              <p class="stat-value">{{ activeUsers() }}</p>
             </div>
           </div>
 
@@ -320,13 +321,45 @@ interface LeaderboardEntry {
     }
   `]
 })
-export class LeaderboardComponent {
-  leaderboard: LeaderboardEntry[] = [
-    { rank: 1, name: 'Марат', avatar: '👨', eventsAttended: 42, streakDays: 45 },
-    { rank: 2, name: 'Лена', avatar: '👩', eventsAttended: 38, streakDays: 32 },
-    { rank: 3, name: 'Даня', avatar: '🧑', eventsAttended: 35, streakDays: 28 },
-    { rank: 4, name: 'Катя', avatar: '👱', eventsAttended: 31, streakDays: 21 },
-    { rank: 5, name: 'Игорь', avatar: '🧔', eventsAttended: 28, streakDays: 18 },
-    { rank: 6, name: 'Света', avatar: '👸', eventsAttended: 25, streakDays: 15 },
+export class LeaderboardComponent implements OnInit {
+  leaderboard = signal<LeaderboardEntry[]>([]);
+  activeUsers = signal(1254);
+
+  baseLeaderboard: LeaderboardEntry[] = [
+    { rank: 1, name: 'Марат 🎸', avatar: '👨', eventsAttended: 42, streakDays: 45 },
+    { rank: 2, name: 'Лена 🎉', avatar: '👩', eventsAttended: 38, streakDays: 32 },
+    { rank: 3, name: 'Даня 🎭', avatar: '🧑', eventsAttended: 35, streakDays: 28 },
   ];
+
+  ngOnInit() {
+    this.updateLeaderboard();
+  }
+
+  private updateLeaderboard() {
+    // Get current user stats - based on simulated activity
+    const userActivity = Math.floor(Math.random() * 42) + 1; // Random 1-42
+    const streak = Math.floor(Math.random() * 45) + 1; // Random 1-45
+
+    // Build final leaderboard with current user
+    const currentUserEntry: LeaderboardEntry = {
+      rank: userActivity > 30 ? 2 : (userActivity > 20 ? 3 : 4),
+      name: 'Ты 🚀',
+      avatar: '😊',
+      eventsAttended: userActivity,
+      streakDays: streak,
+      isCurrentUser: true,
+    };
+
+    const finalLeaderboard = [
+      this.baseLeaderboard[0],
+      ...(userActivity > 38 ? [] : [this.baseLeaderboard[1]]),
+      currentUserEntry,
+      ...(userActivity > 35 ? [] : [this.baseLeaderboard[2]]),
+    ]
+      .slice(0, 5)
+      .sort((a, b) => b.eventsAttended - a.eventsAttended)
+      .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
+
+    this.leaderboard.set(finalLeaderboard);
+  }
 }
