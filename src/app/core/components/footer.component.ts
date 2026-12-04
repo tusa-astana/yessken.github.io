@@ -1,9 +1,11 @@
 import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { I18nService } from '../services/i18n.service';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
+  imports: [RouterLink],
   template: `
     <footer class="app-footer">
       <div class="footer-content">
@@ -17,6 +19,15 @@ import { I18nService } from '../services/i18n.service';
             <li><a href="https://t.me/tusa_astana" target="_blank" rel="noopener noreferrer">Telegram Channel</a></li>
             <li><a href="https://t.me/tusa_astana_bot" target="_blank" rel="noopener noreferrer">Telegram Bot</a></li>
             <li><a href="https://ko-fi.com/yessken" target="_blank" rel="noopener noreferrer">{{ i18n.t('footer.donate') }}</a></li>
+          </ul>
+        </div>
+        <div class="footer-section">
+          <h4>Навигация</h4>
+          <ul>
+            <li><a routerLink="/events">События</a></li>
+            <li><a routerLink="/favorites">❤️ {{ i18n.t('nav.favorites') }}</a></li>
+            <li><a routerLink="/trending">🔥 Популярное</a></li>
+            <li><a routerLink="/meetups">Вместе</a></li>
           </ul>
         </div>
       </div>
@@ -41,7 +52,7 @@ import { I18nService } from '../services/i18n.service';
       max-width: 1200px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 2rem;
       margin-bottom: 2rem;
     }
