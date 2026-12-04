@@ -9,6 +9,7 @@ import { TelegramService } from './core/services/telegram.service';
 import { PwaService } from './core/services/pwa.service';
 import { FooterComponent } from './core/components/footer.component';
 import { OnboardingComponent } from './core/components/onboarding.component';
+import { ToastContainerComponent } from './core/components/toast-container.component';
 
 interface Breadcrumb {
   key: TranslationKey;
@@ -17,7 +18,7 @@ interface Breadcrumb {
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, FooterComponent, OnboardingComponent],
+  imports: [RouterOutlet, RouterLink, FooterComponent, OnboardingComponent, ToastContainerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './app.html',
   styleUrl: './app.scss',

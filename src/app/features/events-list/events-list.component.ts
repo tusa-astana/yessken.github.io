@@ -127,9 +127,11 @@ import type { EventItem } from '../../core/types/event.model';
       .state span { color: var(--tg-muted); font-size: .85rem; }
       .state button { width: fit-content; padding: .5rem .7rem; border: 1px solid var(--tg-line); border-radius: 8px; background: transparent; color: var(--tg-text); }
       .cards { display: grid; grid-template-columns: 1fr; gap: .8rem; }
-      .card { display: block; overflow: hidden; border: 1px solid var(--tg-line); border-radius: 16px; background: var(--tg-surface); color: var(--tg-text); text-decoration: none; box-shadow: 0 2px 8px rgba(20,35,25,.035); transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+      .card { display: block; overflow: hidden; border: 1px solid var(--tg-line); border-radius: 16px; background: var(--tg-surface); color: var(--tg-text); text-decoration: none; box-shadow: 0 2px 8px rgba(20,35,25,.035); transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .2s ease, border-color .2s ease; cursor: pointer; }
+      .card:active { transform: scale(0.98); }
       .card-media { position: relative; aspect-ratio: 1.72; overflow: hidden; background: color-mix(in srgb, var(--tg-button) 10%, var(--tg-surface)); }
-      .card img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); transition: transform .3s ease; }
+      .card img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.9); transition: transform .4s cubic-bezier(0.34, 1.56, 0.64, 1), filter .3s ease; }
+      .card:hover img { transform: scale(1.08) rotate(0.5deg); filter: saturate(1); }
       .image-fallback { display: grid; width: 100%; height: 100%; align-content: end; gap: .35rem; box-sizing: border-box; padding: 1rem; background: radial-gradient(ellipse at 82% 18%, color-mix(in srgb, var(--tg-button) 33%, transparent), transparent 42%), linear-gradient(140deg, #1a2831, #243e43 55%, #17232d); color: #f4f4ed; }
       .image-fallback span { color: #d3ded7; font-size: .58rem; font-weight: 800; letter-spacing: .16em; }
       .image-fallback strong { max-width: 90%; font-size: clamp(1.15rem, 3vw, 2rem); line-height: 1.1; text-transform: uppercase; }
@@ -142,7 +144,8 @@ import type { EventItem } from '../../core/types/event.model';
       .place { overflow: hidden; margin: 0; color: var(--tg-muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
       .card-footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--tg-line); }
       .price { margin: 0; color: var(--tg-muted); font-size: .68rem; line-height: 1.35; }
-      .card-arrow { display: grid; flex: 0 0 auto; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--tg-button) 9%, transparent); color: var(--tg-button); }
+      .card-arrow { display: grid; flex: 0 0 auto; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--tg-button) 9%, transparent); color: var(--tg-button); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      .card:hover .card-arrow { background: color-mix(in srgb, var(--tg-button) 20%, transparent); transform: translateX(4px); }
       @media (min-width: 700px) {
         .events-list { padding: 2rem clamp(1.5rem, 4vw, 3rem) 4rem; }
         .hero { grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: end; gap: 2rem; padding: 1.5rem 0 1.7rem; }
@@ -152,8 +155,7 @@ import type { EventItem } from '../../core/types/event.model';
         .search-label { grid-column: 1 / -1; }
         .filters select:last-child { grid-column: auto; }
         .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-        .card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tg-button) 40%, var(--tg-line)); box-shadow: 0 12px 30px rgba(20,35,25,.09); }
-        .card:hover img { transform: scale(1.035); }
+        .card:hover { transform: translateY(-8px) scale(1.02); border-color: color-mix(in srgb, var(--tg-button) 40%, var(--tg-line)); box-shadow: 0 20px 40px rgba(20,35,25,.15); }
       }
     `,
   ],
