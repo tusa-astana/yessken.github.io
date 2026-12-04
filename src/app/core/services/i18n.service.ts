@@ -217,7 +217,12 @@ export type TranslationKey =
   | 'orders.noOrders'
   | 'donation.title'
   | 'donation.message'
-  | 'donation.button';
+  | 'donation.button'
+  | 'footer.description'
+  | 'footer.supportTitle'
+  | 'footer.donate'
+  | 'footer.madeWith'
+  | 'footer.note';
 
 const translations: Record<Locale, Record<TranslationKey, string>> = {
   ru: {
@@ -436,6 +441,11 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'donation.title': 'Поддержи проект',
     'donation.message': 'Если TUSA помогла найти интересное событие или друзей, можешь поддержать развитие приложения.',
     'donation.button': 'Поддержать',
+    'footer.description': 'Приложение для поиска событий и друзей в Астане. Находи интересные мероприятия, познакомься с единомышленниками.',
+    'footer.supportTitle': 'Ссылки',
+    'footer.donate': 'Поддержать разработчика',
+    'footer.madeWith': 'Сделано с',
+    'footer.note': 'Это социальное приложение, сосредоточенное на поиске друзей и веселье. Все данные хранятся в браузере.',
   },
   kz: {
     'nav.events': 'Іс-шақтар',
@@ -653,6 +663,11 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'donation.title': 'Жобаны қолдау',
     'donation.message': 'Егер TUSA сізге қызықты іс-шақтыны немесе достарды табуға көмектесті болса, қолданбаның дамуын қолдай аласыз.',
     'donation.button': 'Қолдау',
+    'footer.description': 'Астанада іс-шақтар мен достарды іздеу үшін қолданба. Қызықты іс-шақтарды табыңыз, бір ойдағы адамдарымен танысыңыз.',
+    'footer.supportTitle': 'Сілтемелер',
+    'footer.donate': 'Әзіргі жағдайда өндіктерді қолдау',
+    'footer.madeWith': 'Жасалған',
+    'footer.note': 'Бұл достарды іздеу және қызықты ұтпаста ойналаудың негіздесінде жасалған социалды қолданба. Барлық деректер браузерде сақталады.',
   },
   en: {
     'nav.events': 'Events',
@@ -870,6 +885,11 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'donation.title': 'Support the project',
     'donation.message': 'If TUSA helped you find interesting events or friends, you can support the app development.',
     'donation.button': 'Support us',
+    'footer.description': 'An app for discovering events and friends in Astana. Find interesting events, meet like-minded people.',
+    'footer.supportTitle': 'Links',
+    'footer.donate': 'Support the developer',
+    'footer.madeWith': 'Made with',
+    'footer.note': 'This is a social app focused on finding friends and having fun. All data is stored in your browser.',
   },
 };
 
