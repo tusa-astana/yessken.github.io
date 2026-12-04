@@ -8,16 +8,20 @@ import { FavoritesService } from '../../core/services/favorites.service';
 import { ShareService } from '../../core/services/share.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EventUtilsService } from '../../core/services/event-utils.service';
+import { ConfettiService } from '../../core/services/confetti.service';
 import { ActivityFeedComponent } from '../../core/components/activity-feed.component';
 import { StreaksDisplayComponent } from '../../core/components/streaks-display.component';
 import { HotEventsComponent } from '../../core/components/hot-events.component';
 import { NearbyPlacesComponent } from '../../core/components/nearby-places.component';
+import { EventRouletteComponent } from '../../core/components/event-roulette.component';
+import { LeaderboardComponent } from '../../core/components/leaderboard.component';
+import { EventsMapComponent } from '../../core/components/events-map.component';
 import type { EventItem } from '../../core/types/event.model';
 
 @Component({
   selector: 'app-events-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent],
+  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent, EventRouletteComponent, LeaderboardComponent, EventsMapComponent],
   template: `
     <div class="events-list">
       <header class="hero">
@@ -42,6 +46,15 @@ import type { EventItem } from '../../core/types/event.model';
 
       <!-- Nearby Places по районам -->
       <app-nearby-places />
+
+      <!-- Event Roulette - случайное событие -->
+      <app-event-roulette />
+
+      <!-- Map Events -->
+      <app-events-map />
+
+      <!-- Leaderboard -->
+      <app-leaderboard />
 
       <!-- Engagement Features -->
       <div class="engagement-section">
@@ -234,6 +247,7 @@ export class EventsListComponent implements OnInit, OnDestroy {
   private readonly shareService = inject(ShareService);
   private readonly toastService = inject(ToastService);
   private readonly eventUtils = inject(EventUtilsService);
+  private readonly confetti = inject(ConfettiService);
   private searchAnalyticsTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(protected data: DataService, protected analytics: AnalyticsService) {}
@@ -359,6 +373,10 @@ export class EventsListComponent implements OnInit, OnDestroy {
 
     if (isFavorited) {
       this.toastService.success('❤️ Сохранено в избранное');
+      // Конфетти при лайке
+      const rect = (clickEvent.target as HTMLElement).getBoundingClientRect();
+      this.confetti.createConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 20);
+      this.confetti.createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, '❤️', 15);
     } else {
       this.toastService.info('💔 Удалено из избранного');
     }

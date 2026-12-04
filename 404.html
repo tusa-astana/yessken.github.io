@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>TUSA Astana</title>
+    <script>
+      // SPA routing fix for GitHub Pages
+      var pathSegments = window.location.pathname.split('/').filter(Boolean);
+      var index = pathSegments.indexOf('yessken.github.io');
+      var redirect = index >= 0 ? '/' + pathSegments.slice(index + 1).join('/') : window.location.pathname;
+
+      sessionStorage.redirect = redirect;
+      window.location.href = '/yessken.github.io/';
+    </script>
+  </head>
+  <body></body>
+</html>
