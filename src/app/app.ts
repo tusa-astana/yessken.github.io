@@ -6,7 +6,6 @@ import { I18nService } from './core/services/i18n.service';
 import type { TranslationKey } from './core/services/i18n.service';
 import { ThemeService } from './core/services/theme.service';
 import { TelegramService } from './core/services/telegram.service';
-import { ImportSchedulerService } from './core/services/import-scheduler.service';
 
 interface Breadcrumb {
   key: TranslationKey;
@@ -24,7 +23,6 @@ export class App implements OnInit {
   protected readonly telegram = inject(TelegramService);
   protected readonly i18n = inject(I18nService);
   protected readonly theme = inject(ThemeService);
-  private readonly importScheduler = inject(ImportSchedulerService);
   protected readonly breadcrumbs = signal<Breadcrumb[]>([]);
   protected readonly activeTab = signal<'interests' | 'events' | 'calendar' | 'meetups' | 'profile' | null>('interests');
   protected readonly garlandBulbs = Array.from({ length: 14 }, (_, index) => index);
@@ -36,7 +34,6 @@ export class App implements OnInit {
   ngOnInit(): void {
     this.telegram.init();
     this.telegram.onBackButtonClick(() => this.navigateBackInApp());
-    this.importScheduler.start();
 
     const initialUrl = this.pathOnly(this.router.url);
     this.routeHistory.push(initialUrl);
@@ -91,8 +88,7 @@ export class App implements OnInit {
     const activeTab = section === 'calendar' ? 'calendar'
       : section === 'interests' ? 'interests'
       : section === 'meetups' || section === 'tg-groups' ? 'meetups'
-      : ['profile', 'my-tickets', 'organizer', 'create-event', 'admin'].includes(section) ? 'profile'
-      : section === 'terms' ? null
+      : ['profile', 'create-event'].includes(section) ? 'profile'
       : 'events';
     this.activeTab.set(activeTab);
     const isPrimaryRoute = url === '/' || (['interests', 'events', 'meetups', 'profile'].includes(section) && url.split('/').filter(Boolean).length === 1);
@@ -102,19 +98,9 @@ export class App implements OnInit {
   private createBreadcrumbs(url: string): Breadcrumb[] {
     const segments = url.split('/').filter(Boolean);
     if (segments.length === 1 && ['events', 'meetups', 'interests', 'calendar', 'profile'].includes(segments[0])) return [];
-    if (segments[0] === 'admin' && segments[1] === 'event-review')
-      return [{ key: 'breadcrumb.orders', url: '/admin' }, { key: 'breadcrumb.review' }];
-    if (segments[0] === 'admin' && segments[1] === 'bot-messages')
-      return [{ key: 'breadcrumb.orders', url: '/admin' }, { key: 'breadcrumb.botMessages' }];
-    if (segments[0] === 'admin' && segments[1] === 'analytics')
-      return [{ key: 'breadcrumb.profile', url: '/profile' }, { key: 'breadcrumb.analytics' }];
     if (segments[0] === 'events' && segments.length >= 2) {
       const trail: Breadcrumb[] = [{ key: 'breadcrumb.events', url: '/events' }];
       if (segments.length === 2) trail.push({ key: 'breadcrumb.event' });
-      else if (segments[2] === 'buy') {
-        trail.push({ key: 'breadcrumb.event', url: `/events/${segments[1]}` });
-        trail.push({ key: 'breadcrumb.ticket' });
-      }
       return trail;
     }
 
@@ -123,13 +109,9 @@ export class App implements OnInit {
       meetups: 'breadcrumb.meetups',
       calendar: 'breadcrumb.calendar',
       'city-map': 'breadcrumb.map',
-      'my-tickets': 'breadcrumb.tickets',
-      orders: 'breadcrumb.orders',
-      admin: 'breadcrumb.orders',
       'tg-groups': 'breadcrumb.groups',
       'create-event': 'breadcrumb.createEvent',
       profile: 'breadcrumb.profile',
-      terms: 'breadcrumb.terms',
     };
     const currentLabel = labels[segments[0]];
     return currentLabel ? [{ key: 'breadcrumb.home', url: '/' }, { key: currentLabel }] : [];
