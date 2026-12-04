@@ -4,6 +4,10 @@ import { RouterLink } from '@angular/router';
 import { DataService } from '../../core/services/data.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { I18nService } from '../../core/services/i18n.service';
+import { FavoritesService } from '../../core/services/favorites.service';
+import { ShareService } from '../../core/services/share.service';
+import { ToastService } from '../../core/services/toast.service';
+import { EventUtilsService } from '../../core/services/event-utils.service';
 import type { EventItem } from '../../core/types/event.model';
 
 @Component({
@@ -66,27 +70,56 @@ import type { EventItem } from '../../core/types/event.model';
       } @else {
       <div class="cards">
         @for (event of filteredEvents(); track event.id; let first = $first) {
-          <a [routerLink]="['/events', event.id]" class="card" queryParamsHandling="preserve">
-            <div class="card-media">
-              @if (event.imageUrl && !failedImageIds().has(event.id)) {
-                <img [src]="event.imageUrl" [alt]="event.title" [loading]="first ? 'eager' : 'lazy'" [attr.fetchpriority]="first ? 'high' : 'auto'" (error)="markImageFailed(event.id)" />
-              } @else {
-                <div class="image-fallback" aria-hidden="true"><span>TUSA · АСТАНА</span><strong>{{ event.category || 'Событие' }}</strong></div>
-              }
-              <div class="card-badges">
-                <span class="category">{{ event.category }}</span>
-                @if (event.isDemo) { <span class="demo-badge">{{ i18n.t('events.demo') }}</span> }
-                @if (isIllustrativeImage(event.imageUrl)) { <span class="illustration-badge">{{ i18n.t('events.illustrative') }}</span> }
+          <div class="card-wrapper">
+            <a [routerLink]="['/events', event.id]" class="card" queryParamsHandling="preserve">
+              <div class="card-media">
+                @if (event.imageUrl && !failedImageIds().has(event.id)) {
+                  <img [src]="event.imageUrl" [alt]="event.title" [loading]="first ? 'eager' : 'lazy'" [attr.fetchpriority]="first ? 'high' : 'auto'" (error)="markImageFailed(event.id)" />
+                } @else {
+                  <div class="image-fallback" aria-hidden="true"><span>TUSA · АСТАНА</span><strong>{{ event.category || 'Событие' }}</strong></div>
+                }
+                <div class="card-badges">
+                  <span class="category">{{ categoryIcon(event.category) }} {{ event.category }}</span>
+                  @if (event.isDemo) { <span class="demo-badge">{{ i18n.t('events.demo') }}</span> }
+                  @if (isIllustrativeImage(event.imageUrl)) { <span class="illustration-badge">{{ i18n.t('events.illustrative') }}</span> }
+                </div>
+                  @if (event.featured) { <span class="featured-badge">РЕКЛАМА</span> }
               </div>
-                @if (event.featured) { <span class="featured-badge">РЕКЛАМА</span> }
+              <div class="card-body">
+                <h3>{{ event.title }}</h3>
+                <p class="meta">
+                  <span>{{ timeLabel(event.date) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ formatDate(event.date) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ event.time }}</span>
+                </p>
+                <p class="place">{{ event.place }}</p>
+                <div class="card-footer"><span class="price">{{ priceLabel(event) }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
+              </div>
+            </a>
+            <div class="card-actions">
+              <button
+                type="button"
+                class="action-button heart-button"
+                [class.active]="isFavorited(event.id)"
+                (click)="toggleFavorite(event, $event)"
+                [attr.aria-label]="isFavorited(event.id) ? 'Удалить из избранного' : 'Добавить в избранное'"
+                title="Добавить в избранное"
+              >
+                {{ isFavorited(event.id) ? '❤️' : '🤍' }}
+              </button>
+              <button
+                type="button"
+                class="action-button share-button"
+                (click)="onShare(event, $event)"
+                aria-label="Поделиться"
+                title="Поделиться"
+              >
+                📤
+              </button>
             </div>
-            <div class="card-body">
-              <h3>{{ event.title }}</h3>
-              <p class="meta"><span>{{ formatDate(event.date) }}</span><span aria-hidden="true">·</span><span>{{ event.time }}</span></p>
-              <p class="place">{{ event.place }}</p>
-              <div class="card-footer"><span class="price">{{ priceLabel(event) }}</span><span class="card-arrow" aria-hidden="true">↗</span></div>
-            </div>
-          </a>
+          </div>
         }
       </div>
       }
@@ -127,6 +160,7 @@ import type { EventItem } from '../../core/types/event.model';
       .state span { color: var(--tg-muted); font-size: .85rem; }
       .state button { width: fit-content; padding: .5rem .7rem; border: 1px solid var(--tg-line); border-radius: 8px; background: transparent; color: var(--tg-text); }
       .cards { display: grid; grid-template-columns: 1fr; gap: .8rem; }
+      .card-wrapper { position: relative; }
       .card { display: block; overflow: hidden; border: 1px solid var(--tg-line); border-radius: 16px; background: var(--tg-surface); color: var(--tg-text); text-decoration: none; box-shadow: 0 2px 8px rgba(20,35,25,.035); transition: transform .2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .2s ease, border-color .2s ease; cursor: pointer; }
       .card:active { transform: scale(0.98); }
       .card-media { position: relative; aspect-ratio: 1.72; overflow: hidden; background: color-mix(in srgb, var(--tg-button) 10%, var(--tg-surface)); }
@@ -140,12 +174,18 @@ import type { EventItem } from '../../core/types/event.model';
       .featured-badge { position: absolute; right: .65rem; bottom: .65rem; border-color: transparent; background: var(--tg-button); color: var(--tg-button-text); }
       .card-body { padding: .9rem .95rem .95rem; }
       .card h3 { margin: 0; font-size: 1.08rem; line-height: 1.25; font-weight: 720; letter-spacing: -.025em; }
-      .meta { display: flex; gap: .4rem; margin: .5rem 0 .15rem; color: var(--tg-muted); font-size: .75rem; }
+      .meta { display: flex; gap: .4rem; margin: .5rem 0 .15rem; color: var(--tg-muted); font-size: .75rem; flex-wrap: wrap; }
       .place { overflow: hidden; margin: 0; color: var(--tg-muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
       .card-footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; margin-top: .75rem; padding-top: .65rem; border-top: 1px solid var(--tg-line); }
       .price { margin: 0; color: var(--tg-muted); font-size: .68rem; line-height: 1.35; }
       .card-arrow { display: grid; flex: 0 0 auto; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--tg-button) 9%, transparent); color: var(--tg-button); transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
       .card:hover .card-arrow { background: color-mix(in srgb, var(--tg-button) 20%, transparent); transform: translateX(4px); }
+      .card-actions { position: absolute; top: .65rem; right: .65rem; display: flex; gap: .35rem; z-index: 10; }
+      .action-button { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.95); cursor: pointer; padding: 0; font-size: 1rem; transition: all 0.2s ease; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+      .action-button:hover { transform: scale(1.1); background: rgba(255, 255, 255, 1); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); }
+      .action-button:active { transform: scale(0.95); }
+      .heart-button.active { animation: heartBeat 0.3s ease; }
+      @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
       @media (min-width: 700px) {
         .events-list { padding: 2rem clamp(1.5rem, 4vw, 3rem) 4rem; }
         .hero { grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: end; gap: 2rem; padding: 1.5rem 0 1.7rem; }
@@ -171,6 +211,10 @@ export class EventsListComponent implements OnInit, OnDestroy {
   historyView = signal(false);
 
   protected readonly i18n = inject(I18nService);
+  private readonly favoriteService = inject(FavoritesService);
+  private readonly shareService = inject(ShareService);
+  private readonly toastService = inject(ToastService);
+  private readonly eventUtils = inject(EventUtilsService);
   private searchAnalyticsTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(protected data: DataService, protected analytics: AnalyticsService) {}
@@ -281,5 +325,38 @@ export class EventsListComponent implements OnInit, OnDestroy {
   todayLabel(): string {
     const locale = this.i18n.locale() === 'kz' ? 'kk-KZ' : this.i18n.locale() === 'en' ? 'en-US' : 'ru-RU';
     return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  }
+
+  isFavorited(eventId: string): boolean {
+    return this.favoriteService.isFavorite(eventId);
+  }
+
+  toggleFavorite(event: EventItem, clickEvent: MouseEvent): void {
+    clickEvent.preventDefault();
+    clickEvent.stopPropagation();
+
+    this.favoriteService.toggle(event.id);
+    const isFavorited = this.favoriteService.isFavorite(event.id);
+
+    if (isFavorited) {
+      this.toastService.success('❤️ Сохранено в избранное');
+    } else {
+      this.toastService.info('💔 Удалено из избранного');
+    }
+  }
+
+  onShare(event: EventItem, clickEvent: MouseEvent): void {
+    clickEvent.preventDefault();
+    clickEvent.stopPropagation();
+
+    this.shareService.shareEvent(event);
+  }
+
+  categoryIcon(category: string): string {
+    return this.eventUtils.getCategoryIcon(category);
+  }
+
+  timeLabel(date: string): string {
+    return this.eventUtils.getTimeLabel(date);
   }
 }

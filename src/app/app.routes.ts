@@ -5,6 +5,7 @@ export const routes: Routes = [
   { path: 'interests', loadComponent: () => import('./features/interests/interests.component').then((m) => m.InterestsComponent) },
   { path: 'events', loadComponent: () => import('./features/events-list/events-list.component').then((m) => m.EventsListComponent) },
   { path: 'events/:id', loadComponent: () => import('./features/event-detail/event-detail.component').then((m) => m.EventDetailComponent) },
+  { path: 'favorites', loadComponent: () => import('./features/favorites/favorites.component').then((m) => m.FavoritesComponent) },
   { path: 'calendar', loadComponent: () => import('./features/start/start.component').then((m) => m.StartComponent) },
   { path: 'meetups', loadComponent: () => import('./features/meetups/meetups.component').then((m) => m.MeetupsComponent) },
   { path: 'city-map', loadComponent: () => import('./features/map/map.component').then((m) => m.MapComponent) },

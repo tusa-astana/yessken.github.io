@@ -6,6 +6,7 @@ export type TranslationKey =
   | 'nav.events'
   | 'nav.meetups'
   | 'nav.interests'
+  | 'nav.favorites'
   | 'meetups.peoplePlansKicker'
   | 'meetups.peoplePlansTitle'
   | 'meetups.allInterests'
@@ -247,6 +248,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'nav.events': 'События',
     'nav.meetups': 'Вместе',
     'nav.interests': 'По интересам',
+    'nav.favorites': 'Избранное',
     'meetups.peoplePlansKicker': 'ОТ УЧАСТНИКОВ',
     'meetups.peoplePlansTitle': 'Планы и встречи',
     'meetups.allInterests': 'Все интересы',
@@ -487,6 +489,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'nav.events': 'Іс-шақтар',
     'nav.meetups': 'Бірге',
     'nav.interests': 'Қызығушылықтар',
+    'nav.favorites': 'Таңдамалы',
     'meetups.peoplePlansKicker': 'ҚАТЫСУШЫЛАРДАН',
     'meetups.peoplePlansTitle': 'Жоспарлар мен кездесулер',
     'meetups.allInterests': 'Барлық қызығушылықтар',
@@ -727,6 +730,7 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'nav.events': 'Events',
     'nav.meetups': 'Together',
     'nav.interests': 'Interests',
+    'nav.favorites': 'Favorites',
     'meetups.peoplePlansKicker': 'FROM THE COMMUNITY',
     'meetups.peoplePlansTitle': 'Plans and meetups',
     'meetups.allInterests': 'All interests',
