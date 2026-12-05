@@ -99,7 +99,7 @@ describe('MeetupsComponent privacy defaults', () => {
     expect(element.querySelector('.people-plan-card')?.textContent).toContain('Партия для новичков');
     expect(element.querySelector('.people-plan-card')?.textContent).toContain('2 идут');
     expect(element.querySelector<HTMLAnchorElement>('.people-plan-footer a')?.getAttribute('href')).toBe('/interests?group=board-games');
-    expect(element.querySelector('.people-plans-disclaimer')?.textContent).toContain('не организованы TUSA');
+    expect(element.querySelector('.people-plans-disclaimer')?.textContent).toContain('не организованы Astana Party');
     fixture.destroy();
   });
 

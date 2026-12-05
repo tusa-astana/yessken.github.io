@@ -10,7 +10,7 @@ import type { BotMessageLogRow } from '../../core/types/event.model';
   template: `
     <main class="logs-page">
       <header class="heading">
-        <span class="eyebrow">TUSA / ADMIN</span>
+        <span class="eyebrow">Astana Party / ADMIN</span>
         <h1>Сообщения боту</h1>
         <p>Входящие сообщения пользователей. Доступ только у администратора бота.</p>
       </header>

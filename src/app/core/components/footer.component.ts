@@ -10,7 +10,7 @@ import { I18nService } from '../services/i18n.service';
     <footer class="app-footer">
       <div class="footer-content">
         <div class="footer-section">
-          <h3>TUSA</h3>
+          <h3>Astana Party</h3>
           <p>{{ i18n.t('footer.description') }}</p>
         </div>
         <div class="footer-section">
@@ -42,7 +42,7 @@ import { I18nService } from '../services/i18n.service';
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2026 TUSA. {{ i18n.t('footer.madeWith') }} ❤️</p>
+        <p>&copy; 2026 Astana Party. {{ i18n.t('footer.madeWith') }} ❤️</p>
         <p class="footer-note">{{ i18n.t('footer.note') }}</p>
       </div>
     </footer>

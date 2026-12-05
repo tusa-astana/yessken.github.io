@@ -1,11 +1,10 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
+import { firebaseMessaging } from '../config/firebase';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
-  /**
-   * Register for Web Push notifications
-   * This sets up the hooks for event reminders
-   */
+  fcmToken = signal<string | null>(null);
+
   async requestNotificationPermission(): Promise<boolean> {
     if (!('Notification' in window)) {
       console.log('This browser does not support notifications');
@@ -13,31 +12,59 @@ export class NotificationsService {
     }
 
     if (Notification.permission === 'granted') {
+      this.registerFCM();
       return true;
     }
 
     if (Notification.permission !== 'denied') {
       const permission = await Notification.requestPermission();
+      if (permission === 'granted') {
+        this.registerFCM();
+      }
       return permission === 'granted';
     }
 
     return false;
   }
 
-  /**
-   * Schedule a notification for event reminder
-   */
+  private async registerFCM(): Promise<void> {
+    if (!firebaseMessaging) return;
+
+    try {
+      const { getToken, onMessage } = await import('firebase/messaging');
+      const token = await getToken(firebaseMessaging, {
+        vapidKey: 'BH2n8A...' // Placeholder - set in Firebase Console
+      });
+
+      if (token) {
+        this.fcmToken.set(token);
+        // Save to localStorage for server-side delivery
+        localStorage.setItem('tusa-fcm-token', token);
+
+        // Listen for messages
+        onMessage(firebaseMessaging, (payload) => {
+          console.log('Message received:', payload);
+          if (payload.notification) {
+            this.showNotification(payload.notification.title || 'Astana Party', {
+              body: payload.notification.body,
+              icon: '/icon-192x192.png',
+            });
+          }
+        });
+      }
+    } catch (error) {
+      console.log('FCM registration failed:', error);
+    }
+  }
+
   scheduleEventReminder(eventId: string, eventTitle: string, eventDate: string): void {
     if (Notification.permission !== 'granted') {
       return;
     }
 
-    // Calculate time until event (simplified - in production would be more sophisticated)
     const eventTime = new Date(eventDate).getTime();
     const now = Date.now();
     const timeUntilEvent = eventTime - now;
-
-    // Set reminder for 1 hour before event
     const reminderTime = timeUntilEvent - (60 * 60 * 1000);
 
     if (reminderTime > 0) {
@@ -53,9 +80,6 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Show a push notification
-   */
   private showNotification(title: string, options: NotificationOptions = {}): void {
     if (Notification.permission === 'granted') {
       if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
@@ -70,16 +94,10 @@ export class NotificationsService {
     }
   }
 
-  /**
-   * Get current notification permission status
-   */
   getPermissionStatus(): NotificationPermission {
     return Notification.permission;
   }
 
-  /**
-   * Check if notifications are available
-   */
   isNotificationSupported(): boolean {
     return 'Notification' in window && 'serviceWorker' in navigator;
   }

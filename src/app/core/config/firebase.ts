@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getDatabase } from 'firebase/database';
+import { getMessaging, isSupported } from 'firebase/messaging';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyBqNbefMCTPyGYn2mKB5RI0n-GMV4vEY58',
@@ -13,3 +14,15 @@ const firebaseConfig = {
 
 export const firebaseApp = initializeApp(firebaseConfig);
 export const firebaseDb = getDatabase(firebaseApp);
+
+// Firebase Cloud Messaging (only in supported browsers)
+export let firebaseMessaging: any = null;
+if (typeof window !== 'undefined') {
+  isSupported().then(supported => {
+    if (supported) {
+      firebaseMessaging = getMessaging(firebaseApp);
+    }
+  }).catch(() => {
+    // Messaging not supported
+  });
+}

@@ -13,7 +13,7 @@ import { InterestsApiService } from './interests-api.service';
   template: `
     <div class="interests-page">
       <header class="hero">
-        <p class="eyebrow">TUSA · СООБЩЕСТВА</p>
+        <p class="eyebrow">Astana Party · СООБЩЕСТВА</p>
         <h1>Тусы по интересам</h1>
         <p>Находи людей с общими увлечениями и собирайся вместе в реальных местах. Здесь нет чатов — только интересы и планы на встречи.</p>
         <a routerLink="/meetups">Вместе · Куда идём? →</a>
@@ -34,7 +34,7 @@ import { InterestsApiService } from './interests-api.service';
         @if (createCommunityForm()) {
           <form class="gathering-form community-form" (submit)="$event.preventDefault(); submitCommunity()">
             <div class="form-heading"><strong id="community-submit-heading">Добавить сообщество</strong><button type="button" aria-label="Закрыть форму" (click)="createCommunityForm.set(false)">×</button></div>
-            <p class="community-form-note">Предложи публичную группу Telegram или сообщество Reddit. После проверки ссылка появится в выбранных интересах. TUSA не подтверждает владельцев, расписание или содержание внешних групп.</p>
+            <p class="community-form-note">Предложи публичную группу Telegram или сообщество Reddit. После проверки ссылка появится в выбранных интересах. Astana Party не подтверждает владельцев, расписание или содержание внешних групп.</p>
             <label>Название сообщества<input required minlength="3" maxlength="100" [value]="communityTitle()" (input)="communityTitle.set($any($event.target).value)" /></label>
             <label>Ссылка на сообщество<input required type="url" maxlength="300" [value]="communityUrl()" (input)="communityUrl.set($any($event.target).value)" placeholder="https://www.reddit.com/r/... или https://t.me/..." /></label>
             <label>Платформа<select [value]="communityPlatform()" (change)="communityPlatform.set($any($event.target).value)"><option value="telegram">Telegram</option><option value="reddit">Reddit</option></select></label>
@@ -68,7 +68,7 @@ import { InterestsApiService } from './interests-api.service';
       }
 
       @if (!telegram.isInTelegram) {
-        <p class="telegram-hint" role="status">Открой TUSA в Telegram, чтобы вступать в группы и видеть их участников.</p>
+        <p class="telegram-hint" role="status">Открой Astana Party в Telegram, чтобы вступать в группы и видеть их участников.</p>
       }
       @if (loading()) {
         <p class="state" role="status">Загружаем интерес-группы…</p>
@@ -144,7 +144,7 @@ import { InterestsApiService } from './interests-api.service';
                       </div>
                       <label>Общественное место в Астане<input required minlength="3" maxlength="140" [value]="draftPlace()" (input)="draftPlace.set($any($event.target).value)" placeholder="Кафе, парк, заведение…" /></label>
                       <label>Детали <span>Необязательно, до 500 символов</span><textarea maxlength="500" rows="3" [value]="draftDetails()" (input)="draftDetails.set($any($event.target).value)" placeholder="Что планируете делать?"></textarea></label>
-                      <label class="open-gathering-setting"><input type="checkbox" [checked]="draftIsOpen()" (change)="draftIsOpen.set($any($event.target).checked)" /><span><strong>Открытая для участников группы</strong><small>Появится в TUSA; участники с включёнными Telegram-уведомлениями получат сообщение.</small></span></label>
+                      <label class="open-gathering-setting"><input type="checkbox" [checked]="draftIsOpen()" (change)="draftIsOpen.set($any($event.target).checked)" /><span><strong>Открытая для участников группы</strong><small>Появится в Astana Party; участники с включёнными Telegram-уведомлениями получат сообщение.</small></span></label>
                       <p class="public-place-note">Не указывай домашний адрес или личные контакты. Встречайтесь в общественном месте.</p>
                       <button class="primary-action" type="submit" [disabled]="busyId() !== null">{{ busyId() === group.id ? 'Создаём…' : 'Опубликовать встречу' }}</button>
                     </form>
@@ -184,7 +184,7 @@ import { InterestsApiService } from './interests-api.service';
       <div class="dialog-backdrop" role="presentation" (click)="cancelReport()">
         <section class="report-dialog" role="dialog" aria-modal="true" aria-labelledby="report-title" (click)="$event.stopPropagation()">
           <button class="dialog-close" type="button" aria-label="Закрыть" (click)="cancelReport()">×</button>
-          <p class="eyebrow">БЕЗОПАСНОСТЬ TUSA</p>
+          <p class="eyebrow">БЕЗОПАСНОСТЬ Astana Party</p>
           <h2 id="report-title">Жалоба на участника</h2>
           <p class="report-copy">Пожалуйста, сообщай о конкретном поведении. Жалобу увидит только команда модерации.</p>
           <label class="field-label">Причина
@@ -566,7 +566,7 @@ export class InterestsComponent implements OnInit, OnDestroy {
       return;
     }
     this.createGroupId.set(null);
-    this.announcement.set(isOpen ? 'Открытая встреча опубликована; участники увидят её в TUSA.' : 'Закрытая встреча сохранена и видна только тебе.');
+    this.announcement.set(isOpen ? 'Открытая встреча опубликована; участники увидят её в Astana Party.' : 'Закрытая встреча сохранена и видна только тебе.');
     await this.refresh();
   }
 
@@ -590,10 +590,10 @@ export class InterestsComponent implements OnInit, OnDestroy {
 
   async shareGroup(group: InterestGroup): Promise<void> {
     const url = this.telegram.miniAppLink(`interest_${group.id}`);
-    const text = `Собираемся по интересу «${group.name}» в TUSA. Присоединяйся!`;
+    const text = `Собираемся по интересу «${group.name}» в Astana Party. Присоединяйся!`;
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
-        await navigator.share({ title: `TUSA · ${group.name}`, text, url });
+        await navigator.share({ title: `Astana Party · ${group.name}`, text, url });
         return;
       } catch {
         // If the share sheet was dismissed or failed, use Telegram's share URL.

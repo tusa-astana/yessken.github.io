@@ -13,20 +13,16 @@ import { I18nService } from '../services/i18n.service';
         <span class="icon">📅</span>
         <span class="label">{{ i18n.t('nav.events') }}</span>
       </a>
-      <a routerLink="/interests" routerLinkActive="active" class="nav-item">
-        <span class="icon">❤️</span>
-        <span class="label">{{ i18n.t('nav.interests') }}</span>
-      </a>
       <button (click)="createEvent()" class="nav-item fab" type="button" title="Создать событие">
         <span class="icon">➕</span>
       </button>
+      <a routerLink="/games" routerLinkActive="active" class="nav-item">
+        <span class="icon">🎮</span>
+        <span class="label">Games</span>
+      </a>
       <a routerLink="/favorites" routerLinkActive="active" class="nav-item">
         <span class="icon">⭐</span>
         <span class="label">{{ i18n.t('nav.favorites') }}</span>
-      </a>
-      <a routerLink="/meetups" routerLinkActive="active" class="nav-item">
-        <span class="icon">👥</span>
-        <span class="label">{{ i18n.t('nav.meetups') }}</span>
       </a>
     </nav>
   `,
@@ -68,6 +64,22 @@ import { I18nService } from '../services/i18n.service';
       font-size: 0.75rem;
       transition: all 0.2s ease;
       position: relative;
+    }
+
+    .nav-item::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: var(--tg-button);
+      transition: all 0.2s ease;
+      transform: translateX(-50%);
+    }
+
+    .nav-item.active::after {
+      width: 24px;
     }
 
     .nav-item:active {

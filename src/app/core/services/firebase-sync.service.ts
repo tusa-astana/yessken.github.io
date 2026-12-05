@@ -9,6 +9,32 @@ export class FirebaseSyncService {
 
   constructor() {
     this.syncActivity();
+    this.trackMonthlyUser(); // Добавлено: отслеживание monthly users
+  }
+
+  private trackMonthlyUser() {
+    try {
+      const now = new Date();
+      const monthKey = `monthly_${now.getFullYear()}_${now.getMonth()}`;
+      const userKey = `${monthKey}_${this.userId}`;
+
+      // Проверяем есть ли этот юзер в этом месяце
+      const userRef = ref(firebaseDb, `monthly_users/${userKey}`);
+      const lastVisit = localStorage.getItem(`last_visit_${monthKey}`);
+
+      if (!lastVisit || parseInt(lastVisit) < now.getTime() - 86400000) {
+        // Первый визит в этот день этого месяца
+        push(ref(firebaseDb, `monthly_users/${monthKey}`), {
+          userId: this.userId,
+          timestamp: Date.now(),
+          appVersion: '1.0.0'
+        });
+
+        localStorage.setItem(`last_visit_${monthKey}`, now.getTime().toString());
+      }
+    } catch (e) {
+      console.error('Error tracking monthly user:', e);
+    }
   }
 
   private generateUserId(): string {

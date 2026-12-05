@@ -11,7 +11,7 @@ import { InterestsApiService } from './interests-api.service';
   template: `
     <div class="moderation-page">
       <header>
-        <p class="eyebrow">TUSA · МОДЕРАЦИЯ</p>
+        <p class="eyebrow">Astana Party · МОДЕРАЦИЯ</p>
         <h1>Жалобы в интерес-группах</h1>
         <p>Проверяй сообщения о конкретных нарушениях. Ограничение аккаунта применяется вручную модератором.</p>
       </header>
@@ -19,7 +19,7 @@ import { InterestsApiService } from './interests-api.service';
       @if (loading() && reports() === null) {
         <p class="state">Загружаем очередь…</p>
       } @else if (reports() === null) {
-        <div class="state error" role="alert"><strong>Нет доступа или API недоступен</strong><span>Очередь доступна только администраторам TUSA в Telegram.</span><button type="button" (click)="refresh()">Повторить</button></div>
+        <div class="state error" role="alert"><strong>Нет доступа или API недоступен</strong><span>Очередь доступна только администраторам Astana Party в Telegram.</span><button type="button" (click)="refresh()">Повторить</button></div>
       } @else if (!reports()?.length) {
         <div class="state"><strong>Новых жалоб нет</strong><span>Очередь чиста.</span></div>
       } @else {

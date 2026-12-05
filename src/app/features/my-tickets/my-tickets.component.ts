@@ -13,7 +13,7 @@ import QRCode from 'qrcode';
   template: `
     <div class="my-tickets">
       <header class="archive-heading">
-        <span class="eyebrow">TUSA · АРХИВ</span>
+        <span class="eyebrow">Astana Party · АРХИВ</span>
         <h1>{{ i18n.t('tickets.heading') }}</h1>
       </header>
       <p class="legacy-notice" role="note">{{ i18n.t('tickets.legacyNotice') }}</p>

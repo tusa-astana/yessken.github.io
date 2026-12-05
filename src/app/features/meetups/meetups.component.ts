@@ -285,7 +285,7 @@ export class MeetupsComponent implements OnInit, OnDestroy {
 
   private async submitSelection(plan: MeetupPlan, selection: MeetupSelection): Promise<void> {
     if (!this.telegram.isInTelegram) {
-      this.actionError.set('Чтобы отметиться, открой TUSA внутри Telegram — так мы безопасно проверим аккаунт.');
+      this.actionError.set('Чтобы отметиться, открой Astana Party внутри Telegram — так мы безопасно проверим аккаунт.');
       return;
     }
     this.saving.set(true);
@@ -307,7 +307,7 @@ export class MeetupsComponent implements OnInit, OnDestroy {
 
   async leave(plan: MeetupPlan): Promise<void> {
     if (!this.telegram.isInTelegram) {
-      this.actionError.set('Открой TUSA в Telegram, чтобы убрать отметку.');
+      this.actionError.set('Открой Astana Party в Telegram, чтобы убрать отметку.');
       return;
     }
     this.saving.set(true);
@@ -383,11 +383,11 @@ export class MeetupsComponent implements OnInit, OnDestroy {
       : 'meetups';
     const url = this.telegram.miniAppLink(startParam);
     const text = plan
-      ? `Я собираюсь в ${plan.venue} ${this.formatDate(date)} около 20:30. Кто со мной? Открой место в TUSA.`
+      ? `Я собираюсь в ${plan.venue} ${this.formatDate(date)} около 20:30. Кто со мной? Открой место в Astana Party.`
       : 'Кто со мной сегодня? Выбирай место и присоединяйся.';
     if (navigator.share) {
       try {
-        await navigator.share({ title: plan ? `План в ${plan.venue}` : 'TUSA · Сходки', text, url });
+        await navigator.share({ title: plan ? `План в ${plan.venue}` : 'Astana Party · Сходки', text, url });
         return;
       } catch {
         // A dismissed share sheet is not an error; offer the Telegram share fallback.

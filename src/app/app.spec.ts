@@ -75,7 +75,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand strong')?.textContent).toContain('TUSA');
+    expect(compiled.querySelector('.brand strong')?.textContent).toContain('Astana Party');
   });
 
   it('renders the decorative New Year garland without exposing it to assistive technology', async () => {

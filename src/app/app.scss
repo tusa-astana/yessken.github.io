@@ -100,3 +100,104 @@ button, a { -webkit-tap-highlight-color: transparent; }
   color: var(--tg-text);
 }
 .shell.dark-theme .topbar { background: color-mix(in srgb, var(--tg-bg) 82%, transparent); }
+
+/* Animations */
+@keyframes shimmer {
+  0% { background-position: -1000px 0; }
+  100% { background-position: 1000px 0; }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes staggerIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Loading states */
+.loading-pulse { animation: pulse 2s ease-in-out infinite; }
+.loading-spin { animation: spin 1s linear infinite; }
+.shimmer-bg { background: linear-gradient(90deg, var(--tg-surface) 0%, var(--tg-line) 50%, var(--tg-surface) 100%); animation: shimmer 2s infinite; }
+
+/* Accessibility - Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile touch targets */
+button, a, [role="button"] {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Performance optimizations */
+.animated-card {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Focus visible (keyboard navigation) */
+:focus-visible { outline: 2px solid var(--tg-button); outline-offset: 2px; }
+
+/* Selection styling */
+::selection {
+  background: var(--tg-button);
+  color: var(--tg-button-text);
+}
+
+/* Button loading states */
+button:disabled { opacity: 0.65; cursor: wait; }
+
+button.loading { position: relative; color: transparent; }
+button.loading::after {
+  content: '';
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 50%;
+  left: 50%;
+  margin: -7px 0 0 -7px;
+  border: 2px solid var(--tg-button);
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+/* Card animations */
+.card, article { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease; }
+.card:hover, article:hover { transform: translateY(-6px); box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15); }
+
+/* Input focus */
+input:focus-visible, textarea:focus-visible, select:focus-visible { transform: scale(1.01); }
+
+/* List stagger */
+.list-item { animation: staggerIn 0.5s ease-out both; }
+.list-item:nth-child(2) { animation-delay: 50ms; }
+.list-item:nth-child(3) { animation-delay: 100ms; }
+.list-item:nth-child(4) { animation-delay: 150ms; }

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>TUSA — сходки Астаны</title>
+  <title>Astana Party — сходки Астаны</title>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0, s-maxage=0">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
@@ -11,32 +11,52 @@
   <meta name="description" content="Discover events and meet friends in Astana">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="TUSA">
+  <meta name="apple-mobile-web-app-title" content="Astana Party">
   <meta name="mobile-web-app-capable" content="yes">
   <base href="/">
-  <link rel="icon" type="image/x-icon" href="favicon.ico?t=2026120407">
-  <link rel="manifest" href="manifest.webmanifest?t=2026120407">
-  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23176b4a' width='192' height='192'/><text x='96' y='140' font-size='120' font-weight='bold' text-anchor='middle' fill='white' font-family='Arial'>TUSA</text></svg>">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css?t=2026120407" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico?t=2026120505">
+  <link rel="manifest" href="manifest.webmanifest?t=2026120505">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23176b4a' width='192' height='192'/><text x='96' y='140' font-size='120' font-weight='bold' text-anchor='middle' fill='white' font-family='Arial'>Astana Party</text></svg>">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css?t=2026120505" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script>
-    // Clear ALL service workers and caches immediately
+    // AGGRESSIVE cache busting for Telegram browser
+    const VERSION = Date.now();
+
+    // Force no-cache for everything
+    document.write('<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">');
+
+    // Clear ALL service workers and caches
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(registrations => {
         for(let registration of registrations) {
-          registration.unregister();
+          registration.unregister().catch(() => {});
         }
-      });
+      }).catch(() => {});
     }
+
+    // Clear all browser caches
     if ('caches' in window) {
       caches.keys().then(names => {
-        names.forEach(name => caches.delete(name));
-      });
+        names.forEach(name => {
+          caches.delete(name).catch(() => {});
+        });
+      }).catch(() => {});
     }
-    // Force reload if cached
-    if (window.location.hash === '#nocache') {
-      window.location.hash = '';
-      window.location.reload();
+
+    // Clear localStorage cache markers
+    try {
+      localStorage.removeItem('app-version');
+      localStorage.setItem('app-version', VERSION.toString());
+    } catch(e) {}
+
+    // Telegram-specific: Check if in Telegram and force fresh load
+    if (window.Telegram && window.Telegram.WebApp) {
+      console.log('Astana Party: Telegram WebApp detected, clearing cache');
+      // Force a fresh load by adding version to query string
+      if (!window.location.search.includes('v=')) {
+        window.location.href = window.location.pathname + '?v=' + VERSION;
+      }
     }
   </script>
 </head>

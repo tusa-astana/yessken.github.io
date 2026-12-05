@@ -66,7 +66,8 @@ export class TelegramService {
   }
 
   miniAppLink(startParam: string): string {
-    return `https://t.me/${this.botUsername}?startapp=${encodeURIComponent(startParam)}`;
+    const baseUrl = 'https://tusa-7589f.web.app';
+    return `${baseUrl}?tgWebAppStartParam=${encodeURIComponent(startParam)}`;
   }
 
   get user(): TelegramUser | null {

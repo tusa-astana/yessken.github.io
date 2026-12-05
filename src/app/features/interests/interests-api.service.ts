@@ -1,35 +1,15 @@
 import { Injectable } from '@angular/core';
-
-export interface InterestGroup {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  memberCount: number;
-  isJoined: boolean;
-  url?: string;
-}
-
-export interface Gathering {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  place: string;
-  description: string;
-  joined: boolean;
-  attendeeCount: number;
-}
+import type { InterestGroup, InterestCommunityReview, InterestReport, InterestGatheringPreview, InterestGathering } from './interest.model';
 
 @Injectable({ providedIn: 'root' })
 export class InterestsApiService {
   private mockGroups: InterestGroup[] = [
-    { id: '1', name: 'Настольные игры', description: 'Клуб настольных игр', icon: '🎲', memberCount: 342, isJoined: false, url: 'https://t.me/boardgames_astana' },
-    { id: '2', name: 'Программисты', description: 'Сообщество разработчиков', icon: '💻', memberCount: 1250, isJoined: false, url: 'https://t.me/devs_astana' },
-    { id: '3', name: 'Йога и фитнес', description: 'Здоровый образ жизни', icon: '🧘', memberCount: 567, isJoined: false, url: 'https://t.me/yoga_astana' },
-    { id: '4', name: 'Путешественники', description: 'Любители приключений', icon: '✈️', memberCount: 892, isJoined: false, url: 'https://t.me/travelers_astana' },
-    { id: '5', name: 'Фотография', description: 'Клуб фотографов', icon: '📸', memberCount: 456, isJoined: false, url: 'https://t.me/photographers_astana' },
-    { id: '6', name: 'Музыканты', description: 'Музыкальное сообщество', icon: '🎵', memberCount: 678, isJoined: false, url: 'https://t.me/musicians_astana' },
+    { id: '1', name: 'Настольные игры', description: 'Клуб настольных игр', emoji: '🎲', memberCount: 342, isMember: false, notifyNewGatherings: false, gatherings: [] },
+    { id: '2', name: 'Программисты', description: 'Сообщество разработчиков', emoji: '💻', memberCount: 1250, isMember: false, notifyNewGatherings: false, gatherings: [] },
+    { id: '3', name: 'Йога и фитнес', description: 'Здоровый образ жизни', emoji: '🧘', memberCount: 567, isMember: false, notifyNewGatherings: false, gatherings: [] },
+    { id: '4', name: 'Путешественники', description: 'Любители приключений', emoji: '✈️', memberCount: 892, isMember: false, notifyNewGatherings: false, gatherings: [] },
+    { id: '5', name: 'Фотография', description: 'Клуб фотографов', emoji: '📸', memberCount: 456, isMember: false, notifyNewGatherings: false, gatherings: [] },
+    { id: '6', name: 'Музыканты', description: 'Музыкальное сообщество', emoji: '🎵', memberCount: 678, isMember: false, notifyNewGatherings: false, gatherings: [] },
   ];
 
   async load(): Promise<InterestGroup[]> {
@@ -49,7 +29,7 @@ export class InterestsApiService {
     const groups = await this.load();
     const group = groups.find(g => g.id === groupId);
     if (group) {
-      group.isJoined = true;
+      group.isMember = true;
       group.memberCount++;
       localStorage.setItem('tusa-interests', JSON.stringify(groups));
       return true;
@@ -61,7 +41,7 @@ export class InterestsApiService {
     const groups = await this.load();
     const group = groups.find(g => g.id === groupId);
     if (group) {
-      group.isJoined = false;
+      group.isMember = false;
       group.memberCount = Math.max(1, group.memberCount - 1);
       localStorage.setItem('tusa-interests', JSON.stringify(groups));
       return true;
@@ -85,7 +65,7 @@ export class InterestsApiService {
     ];
   }
 
-  async report(groupId: string, userId: string, reason: string, details: string): Promise<boolean> {
+  async report(groupId: string, userId: number, reason: string, details: string): Promise<boolean> {
     return true;
   }
 
@@ -95,25 +75,30 @@ export class InterestsApiService {
       id: String(groups.length + 1),
       name: data.communityName,
       description: data.communityDescription,
-      icon: '🆕',
+      emoji: '🆕',
       memberCount: 1,
-      isJoined: true,
-      url: data.communityUrl,
+      isMember: true,
+      notifyNewGatherings: false,
+      gatherings: [],
     });
     localStorage.setItem('tusa-interests', JSON.stringify(groups));
     return true;
   }
 
-  async createGathering(groupId: string, data: any): Promise<Gathering> {
+  async createGathering(groupId: string, data: any): Promise<InterestGathering> {
     return {
       id: String(Date.now()),
+      interestId: groupId,
       title: data.title,
       date: data.date,
       time: data.time,
       place: data.place,
-      description: data.description,
-      joined: true,
-      attendeeCount: 1,
+      details: data.description,
+      goingCount: 1,
+      userGoing: true,
+      isHost: true,
+      isOpen: data.isOpen ?? false,
+      isNew: false,
     };
   }
 
@@ -127,5 +112,25 @@ export class InterestsApiService {
 
   async cancelGathering(groupId: string, gatheringId: string): Promise<boolean> {
     return true;
+  }
+
+  async loadPendingCommunities(): Promise<InterestCommunityReview[] | null> {
+    return null;
+  }
+
+  async reviewCommunity(id: string, action: 'approve' | 'reject'): Promise<boolean> {
+    return true;
+  }
+
+  async loadReports(): Promise<InterestReport[] | null> {
+    return null;
+  }
+
+  async reviewReport(id: string, action: 'dismiss' | 'suspend'): Promise<boolean> {
+    return true;
+  }
+
+  async loadUpcomingGatherings(): Promise<InterestGatheringPreview[] | null> {
+    return null;
   }
 }

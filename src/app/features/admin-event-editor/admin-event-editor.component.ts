@@ -13,7 +13,7 @@ import type { AdminEditableEvent } from '../../core/types/event.model';
   template: `
     <main class="editor-page">
       <header>
-        <p class="eyebrow">TUSA · ADMIN</p>
+        <p class="eyebrow">Astana Party · ADMIN</p>
         <h1>Редактирование событий</h1>
         <p>Можно исправить карточку и загрузить разрешённую обложку. Загруженное изображение оптимизируется и хранится вместе с событием, чтобы карточка не зависела от внешней ссылки.</p>
         <nav aria-label="Инструменты модерации">
@@ -69,11 +69,11 @@ import type { AdminEditableEvent } from '../../core/types/event.model';
                   <label>Или загрузить файл обложки
                     <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="imageUploading() || savingId() !== null" (change)="selectImageFile($event)" />
                   </label>
-                  <p class="help">Загруженное разрешённое изображение сжимается в WebP и сохраняется в TUSA. Для внешней ссылки нужен прямой HTTPS URL файла, а не страница афиши; сайт может запрещать hotlink. Очисти URL и оставь поле пустым, чтобы убрать обложку.</p>
+                  <p class="help">Загруженное разрешённое изображение сжимается в WebP и сохраняется в Astana Party. Для внешней ссылки нужен прямой HTTPS URL файла, а не страница афиши; сайт может запрещать hotlink. Очисти URL и оставь поле пустым, чтобы убрать обложку.</p>
                   @if (imageUploading()) { <p class="help" role="status">Сжимаем обложку…</p> }
                   @if (imageError()) { <p class="preview-error" role="alert">{{ imageError() }}</p> }
                   @if (form.controls.imageUrl.value && form.controls.imageUrl.value !== originalImageUrl()) {
-                    <label class="image-permission"><input type="checkbox" [checked]="imagePermissionConfirmed()" (change)="imagePermissionConfirmed.set($any($event.target).checked)" /> Подтверждаю, что TUSA может размещать это изображение.</label>
+                    <label class="image-permission"><input type="checkbox" [checked]="imagePermissionConfirmed()" (change)="imagePermissionConfirmed.set($any($event.target).checked)" /> Подтверждаю, что Astana Party может размещать это изображение.</label>
                   }
                   @if (previewUrl() && !previewError()) {
                     <figure class="preview">

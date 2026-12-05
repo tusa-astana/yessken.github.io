@@ -13,7 +13,7 @@ import type { AnalyticsInsightsSummary, DailyFunnelSummary, FunnelSummaryRow, Me
   template: `
     <main class="analytics-page">
       <header class="heading">
-        <span class="eyebrow">TUSA / ADMIN</span>
+        <span class="eyebrow">Astana Party / ADMIN</span>
         <h1>{{ i18n.t('analytics.heading') }}</h1>
         <p>{{ i18n.t('analytics.description') }}</p>
       </header>

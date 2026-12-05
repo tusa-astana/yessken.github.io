@@ -1,7 +1,7 @@
 <div class="meetups-page">
   <section class="meetup-hero">
     <div class="hero-copy">
-      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> TUSA SOCIAL · ASTANA</p>
+      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Astana Party SOCIAL · ASTANA</p>
       <h1>Город ближе,<br /><em>когда вы вместе.</em></h1>
       <p class="hero-description">Смотри, куда уже собираются люди. Если подходящего плана нет — выбери место и позови друзей.</p>
       <div class="hero-actions">
@@ -21,7 +21,7 @@
 
   <div class="data-notice" role="status">
     <span class="notice-icon" aria-hidden="true">⌖</span>
-    <span><strong>Реальные места, общий список.</strong> Каталог вручную сверён с публичными карточками 2GIS {{ api.sourceUpdatedAt() ? '· проверен ' + (api.sourceUpdatedAt() | date:'d MMM y') : '' }}. Отметки участников видны другим. Часы работы уточняй у заведения. @if (!telegram.isInTelegram) { <span class="auth-inline-note">Для общей отметки открой TUSA в Telegram.</span> }</span>
+    <span><strong>Реальные места, общий список.</strong> Каталог вручную сверён с публичными карточками 2GIS {{ api.sourceUpdatedAt() ? '· проверен ' + (api.sourceUpdatedAt() | date:'d MMM y') : '' }}. Отметки участников видны другим. Часы работы уточняй у заведения. @if (!telegram.isInTelegram) { <span class="auth-inline-note">Для общей отметки открой Astana Party в Telegram.</span> }</span>
   </div>
 
   <section class="people-plans" aria-labelledby="people-plans-heading">
@@ -91,7 +91,7 @@
             <div class="venue-card-head">
               <div class="venue-card-labels">
                 <span class="venue-type">{{ typeLabel(plan.type) }}</span>
-                @if (plan.featured) { <span class="meetup-featured-badge">{{ plan.promotionLabel || 'Выбор TUSA' }}</span> }
+                @if (plan.featured) { <span class="meetup-featured-badge">{{ plan.promotionLabel || 'Выбор Astana Party' }}</span> }
               </div>
               <time class="venue-date" [attr.datetime]="plan.date">{{ formatDate(plan.date) }}</time>
             </div>
@@ -193,7 +193,7 @@
       <button class="dialog-close" type="button" aria-label="Закрыть" (click)="closeDialogs()">×</button>
       <p class="eyebrow">ТВОЙ ПЛАН</p><h2 id="join-dialog-title">{{ isJoined(plan) ? 'Обновить отметку' : 'Ты с нами?' }}</h2>
       <p class="dialog-venue">{{ plan.venue }} <span>·</span> {{ formatDate(plan.date) }}</p>
-      @if (!telegram.isInTelegram) { <p class="auth-notice">Открой TUSA внутри Telegram, чтобы сервер проверил аккаунт. Без этого отметка не будет общей.</p> }
+      @if (!telegram.isInTelegram) { <p class="auth-notice">Открой Astana Party внутри Telegram, чтобы сервер проверил аккаунт. Без этого отметка не будет общей.</p> }
       <label class="time-field"><span>Примерное время</span><input type="time" [value]="draftTime()" (input)="draftTime.set($any($event.target).value)" /></label>
       <p class="field-hint">Время ориентировочное. Если анонимность выключена, участники увидят имя и фото; @username для связи показывается только при включённом статусе знакомств.</p>
       <label class="choice-row"><input type="checkbox" [checked]="draftAnonymous()" (change)="draftAnonymous.set($any($event.target).checked)" /><span class="choice-copy"><strong>Отметиться анонимно</strong><small>Имя, username и фото будут скрыты.</small></span><span class="choice-icon" aria-hidden="true">◌</span></label>
@@ -231,7 +231,7 @@
     <section class="profile-dialog" role="dialog" aria-modal="true" aria-labelledby="attendee-title" (click)="$event.stopPropagation()">
       <button class="dialog-close" type="button" aria-label="Закрыть профиль" (click)="closeDialogs()">×</button>
       @if (attendee.photoUrl) { <img class="profile-avatar" [src]="attendee.photoUrl" alt="" referrerpolicy="no-referrer" /> } @else { <div class="profile-avatar avatar-public">{{ attendee.name.slice(0, 1).toLocaleUpperCase('ru') }}</div> }
-      <p class="eyebrow">УЧАСТНИК TUSA</p><h2 id="attendee-title">{{ attendee.name }}</h2>
+      <p class="eyebrow">УЧАСТНИК Astana Party</p><h2 id="attendee-title">{{ attendee.name }}</h2>
       @if (attendee.username) { <a class="profile-username" [href]="'https://t.me/' + attendee.username" target="_blank" rel="noopener noreferrer">Написать @{{ attendee.username }} ↗</a> }
       @if (attendee.openToMeet) { <span class="profile-open">✳ Открыт(а) к знакомствам</span> }
       <p class="profile-demo-copy">Telegram-профиль показывается участникам только при неанонимной отметке.</p>

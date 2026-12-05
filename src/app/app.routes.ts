@@ -1,6 +1,9 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  { path: 'login', loadComponent: () => import('./features/login/login.component').then((m) => m.LoginComponent) },
+  { path: 'organizer/auth', loadComponent: () => import('./features/organizer/organizer-auth.component').then((m) => m.OrganizerAuthComponent) },
+  { path: 'organizer/dashboard', loadComponent: () => import('./features/organizer/organizer-dashboard.component').then((m) => m.OrganizerDashboardComponent) },
   { path: '', pathMatch: 'full', redirectTo: 'events' },
   { path: 'interests', loadComponent: () => import('./features/interests/interests.component').then((m) => m.InterestsComponent) },
   { path: 'events', loadComponent: () => import('./features/events-list/events-list.component').then((m) => m.EventsListComponent) },
@@ -19,5 +22,6 @@ export const routes: Routes = [
   { path: 'tg-groups', loadComponent: () => import('./features/tg-groups/tg-groups.component').then((m) => m.TgGroupsComponent) },
   { path: 'create-event', loadComponent: () => import('./features/create-event/create-event.component').then((m) => m.CreateEventComponent) },
   { path: 'profile', loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
+  { path: 'games', loadComponent: () => import('./features/games/games.component').then((m) => m.GamesComponent) },
   { path: '**', redirectTo: 'events' },
 ];

@@ -10,9 +10,9 @@ import type { OrganizerEngagementRow } from '../../core/types/event.model';
   template: `
     <div class="insights">
       <header class="heading"><span class="eyebrow">ИНСТРУМЕНТЫ ОРГАНИЗАТОРА</span><h1>Интерес к событиям</h1><p>Открытия страницы, отправки ссылки и RSVP по вашим опубликованным событиям.</p></header>
-      <p class="policy" role="note">Метрики показывают действия в TUSA, а не число уникальных людей или продажи билетов. TUSA не продаёт офлайн-вход.</p>
+      <p class="policy" role="note">Метрики показывают действия в Astana Party, а не число уникальных людей или продажи билетов. Astana Party не продаёт офлайн-вход.</p>
       @if (loading()) { <p class="state" role="status">Загружаем статистику…</p> }
-      @else if (rows() === null) { <section class="empty"><strong>Не удалось загрузить аналитику</strong><p>Откройте TUSA из Telegram и проверьте соединение.</p></section> }
+      @else if (rows() === null) { <section class="empty"><strong>Не удалось загрузить аналитику</strong><p>Откройте Astana Party из Telegram и проверьте соединение.</p></section> }
       @else if (rows()?.length) {
         <section class="event-list" aria-label="Активность событий">
           @for (event of rows(); track event.eventId) {

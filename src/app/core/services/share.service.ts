@@ -13,7 +13,7 @@ export class ShareService {
     const url = typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}#/events/${event.id}` : '';
 
     if (navigator.share) {
-      navigator.share({ title: 'TUSA', text, url }).catch(() => {});
+      navigator.share({ title: 'Astana Party', text, url }).catch(() => {});
     } else {
       this.copyToClipboard(url);
     }

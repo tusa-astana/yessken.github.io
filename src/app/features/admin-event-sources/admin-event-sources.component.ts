@@ -31,7 +31,7 @@ type BatchDraftField = 'title' | 'date' | 'time' | 'place' | 'category' | 'descr
   template: `
     <main class="source-review">
       <header>
-        <p class="eyebrow">TUSA · ИМПОРТ ИЗ ИСТОЧНИКОВ</p>
+        <p class="eyebrow">Astana Party · ИМПОРТ ИЗ ИСТОЧНИКОВ</p>
         <h1>Найденные публикации</h1>
         <p>Проверь первоисточник, будущую дату и место. Карточка публикуется в каталоге сразу после оформления — без отдельной очереди модерации.</p>
         <a routerLink="/admin/event-review">Очередь модерации остальных заявок →</a>
@@ -47,7 +47,7 @@ type BatchDraftField = 'title' | 'date' | 'time' | 'place' | 'category' | 'descr
       @if (loading() && candidates() === null) {
         <p class="state" role="status">Загружаем публикации…</p>
       } @else if (candidates() === null) {
-        <div class="state error" role="alert"><strong>Не удалось загрузить список</strong><span>Доступен только администратору TUSA из Telegram.</span><button type="button" (click)="refresh()">Повторить</button></div>
+        <div class="state error" role="alert"><strong>Не удалось загрузить список</strong><span>Доступен только администратору Astana Party из Telegram.</span><button type="button" (click)="refresh()">Повторить</button></div>
       } @else if (!candidates()?.length) {
         <div class="state"><strong>Новых публикаций нет</strong><span>Фоновая синхронизация проверяет включённые публичные RSS-источники.</span></div>
       } @else {
@@ -83,11 +83,11 @@ type BatchDraftField = 'title' | 'date' | 'time' | 'place' | 'category' | 'descr
                   @if (row.description.trim()) { <label class="image-permission"><input type="checkbox" [checked]="row.descriptionPermissionConfirmed" (change)="setBatchDescriptionPermission(row.id, $event)" /> Подтверждаю право использовать этот текст описания.</label> }
                   <label>Обложка (необязательно)
                     <input type="file" accept="image/png,image/jpeg,image/webp" [disabled]="imageUploadingIds().has(row.id) || batchSaving()" (change)="selectBatchImage(row.id, $event)" />
-                    <small class="image-help">Загрузи разрешённое изображение. Оно сожмётся и сохранится в TUSA, не зависит от внешнего сайта.</small>
+                    <small class="image-help">Загрузи разрешённое изображение. Оно сожмётся и сохранится в Astana Party, не зависит от внешнего сайта.</small>
                   </label>
                   @if (imageUploadingIds().has(row.id)) { <p class="image-help" role="status">Сжимаем обложку…</p> }
                   @if (row.imageUrl) {
-                    <label class="image-permission"><input type="checkbox" [checked]="row.imagePermissionConfirmed" (change)="setBatchImagePermission(row.id, $event)" /> Подтверждаю право TUSA разместить эту обложку.</label>
+                    <label class="image-permission"><input type="checkbox" [checked]="row.imagePermissionConfirmed" (change)="setBatchImagePermission(row.id, $event)" /> Подтверждаю право Astana Party разместить эту обложку.</label>
                     <img class="batch-image-preview" [src]="row.imageUrl" [alt]="'Предпросмотр обложки ' + row.title" />
                   }
                 }
@@ -134,7 +134,7 @@ type BatchDraftField = 'title' | 'date' | 'time' | 'place' | 'category' | 'descr
                   </label>
                   @if (singleImageUploading()) { <p class="image-help" role="status">Сжимаем обложку…</p> }
                   @if (form.controls.imageUrl.value) {
-                    <label class="image-permission"><input type="checkbox" formControlName="imagePermissionConfirmed" /> Подтверждаю право TUSA разместить эту обложку.</label>
+                    <label class="image-permission"><input type="checkbox" formControlName="imagePermissionConfirmed" /> Подтверждаю право Astana Party разместить эту обложку.</label>
                     <img class="batch-image-preview" [src]="form.controls.imageUrl.value" [alt]="'Предпросмотр обложки ' + form.controls.title.value" />
                   }
                   <p class="required-note">Для черновика нужны название, будущая дата, место, категория и подтверждение разрешения на краткую карточку.</p>

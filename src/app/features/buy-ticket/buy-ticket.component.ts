@@ -13,9 +13,9 @@ import type { EventItem } from '../../core/types/event.model';
     @if (event(); as ev) {
       <main class="purchase-page">
         <header class="page-heading">
-          <span class="eyebrow">TUSA · RSVP</span>
+          <span class="eyebrow">Astana Party · RSVP</span>
           <h1>{{ i18n.t('checkout.unavailable') }}</h1>
-          <p>Покупка офлайн-входа через TUSA недоступна. Свяжитесь с организатором, чтобы уточнить условия.</p>
+          <p>Покупка офлайн-входа через Astana Party недоступна. Свяжитесь с организатором, чтобы уточнить условия.</p>
         </header>
         <section class="event-card" aria-label="Выбранное событие">
           <span class="event-label">Выбранное событие</span>

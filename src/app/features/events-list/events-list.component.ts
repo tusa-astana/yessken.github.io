@@ -14,14 +14,13 @@ import { StreaksDisplayComponent } from '../../core/components/streaks-display.c
 import { HotEventsComponent } from '../../core/components/hot-events.component';
 import { NearbyPlacesComponent } from '../../core/components/nearby-places.component';
 import { EventRouletteComponent } from '../../core/components/event-roulette.component';
-import { LeaderboardComponent } from '../../core/components/leaderboard.component';
 import { EventsMapComponent } from '../../core/components/events-map.component';
 import type { EventItem } from '../../core/types/event.model';
 
 @Component({
   selector: 'app-events-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent, EventRouletteComponent, LeaderboardComponent, EventsMapComponent],
+  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent, EventRouletteComponent, EventsMapComponent],
   template: `
     <div class="events-list">
       <header class="hero">
@@ -52,9 +51,6 @@ import type { EventItem } from '../../core/types/event.model';
 
       <!-- Map Events -->
       <app-events-map />
-
-      <!-- Leaderboard -->
-      <app-leaderboard />
 
       <!-- Engagement Features -->
       <div class="engagement-section">
@@ -106,7 +102,7 @@ import type { EventItem } from '../../core/types/event.model';
                 @if (event.imageUrl && !failedImageIds().has(event.id)) {
                   <img [src]="event.imageUrl" [alt]="event.title" [loading]="first ? 'eager' : 'lazy'" [attr.fetchpriority]="first ? 'high' : 'auto'" (error)="markImageFailed(event.id)" />
                 } @else {
-                  <div class="image-fallback" aria-hidden="true"><span>TUSA · АСТАНА</span><strong>{{ event.category || 'Событие' }}</strong></div>
+                  <div class="image-fallback" aria-hidden="true"><span>Astana Party · АСТАНА</span><strong>{{ event.category || 'Событие' }}</strong></div>
                 }
                 <div class="card-badges">
                   <span class="category">{{ categoryIcon(event.category) }} {{ event.category }}</span>
@@ -219,6 +215,10 @@ import type { EventItem } from '../../core/types/event.model';
       @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
       .engagement-section { max-width: 1200px; margin: 2rem auto 0; padding: 0 1.25rem; animation: fadeIn 0.5s ease-out; }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @media (max-width: 600px) {
+        h1 { font-size: clamp(2.2rem, 7vw, 3rem); }
+        .card h3 { font-size: 1.15rem; }
+      }
       @media (min-width: 700px) {
         .events-list { padding: 2rem clamp(1.5rem, 4vw, 3rem) 4rem; }
         .hero { grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem); align-items: end; gap: 2rem; padding: 1.5rem 0 1.7rem; }

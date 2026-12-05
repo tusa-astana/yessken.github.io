@@ -8,20 +8,20 @@ import { AdminWorkBoardComponent } from './admin-work-board.component';
 
 describe('AdminWorkBoardComponent', () => {
   let fixture: ComponentFixture<AdminWorkBoardComponent>;
-  const boardMarkdown = `# TUSA task board
+  const boardMarkdown = `# Astana Party task board
 
 ## Active blocks
 
 | ID | Task | Status | Next step |
 |---|---|---|---|
-| TUSA-01 | Analytics | In progress | Verify tests |
-| TUSA-02 | Bot payment | Blocked | Resolve dependency |
+| Astana Party-01 | Analytics | In progress | Verify tests |
+| Astana Party-02 | Bot payment | Blocked | Resolve dependency |
 
 ## Deferred
 
 | ID | Task | Reason |
 |---|---|---|
-| TUSA-03 | Organizer Pro | Price remains 0 |
+| Astana Party-03 | Organizer Pro | Price remains 0 |
 `;
 
   beforeEach(async () => {
@@ -48,10 +48,10 @@ describe('AdminWorkBoardComponent', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('h1')?.textContent).toContain('Доска задач TUSA');
-    expect(element.textContent).toContain('TUSA-01');
-    expect(element.textContent).toContain('TUSA-02');
-    expect(element.textContent).toContain('TUSA-03');
+    expect(element.querySelector('h1')?.textContent).toContain('Доска задач Astana Party');
+    expect(element.textContent).toContain('Astana Party-01');
+    expect(element.textContent).toContain('Astana Party-02');
+    expect(element.textContent).toContain('Astana Party-03');
     expect(element.querySelectorAll('table')).toHaveLength(2);
     expect(element.querySelector<HTMLAnchorElement>('.tabs a[href="/admin/analytics/board"]')?.textContent).toContain('Доска задач');
   });
@@ -68,8 +68,8 @@ describe('AdminWorkBoardComponent', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.textContent).toContain('Нужен доступ администратора TUSA');
+    expect(element.textContent).toContain('Нужен доступ администратора Astana Party');
     expect(getBoard).not.toHaveBeenCalled();
-    expect(element.textContent).not.toContain('TUSA-01');
+    expect(element.textContent).not.toContain('Astana Party-01');
   });
 });

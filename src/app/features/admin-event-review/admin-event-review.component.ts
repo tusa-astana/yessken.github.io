@@ -11,7 +11,7 @@ import type { EventItem } from '../../core/types/event.model';
   template: `
     <main class="review-page">
       <header class="heading">
-        <span class="eyebrow">TUSA / ADMIN</span>
+        <span class="eyebrow">Astana Party / ADMIN</span>
         <h1>Заявки на публикацию</h1>
         <p>Проверь событие и контакты организатора. В каталоге оно появится только после одобрения.</p>
         <a class="back-link" routerLink="/admin/events">Редактировать события и обложки →</a>

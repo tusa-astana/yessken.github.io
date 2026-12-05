@@ -10,7 +10,7 @@ import type { EventItem } from '../types/event.model';
   template: `
     <div class="hot-events-container">
       <div class="hot-header">
-        <h2 class="hot-title">🔥 ЖАРКИЕся события ПРЯМО СЕЙЧАС</h2>
+        <h2 class="hot-title">🔥 ЖАРКИЕ события ПРЯМО СЕЙЧАС</h2>
         <p class="hot-subtitle">Не пропусти самые горячие вечеринки и акции дня!</p>
       </div>
 
@@ -340,10 +340,21 @@ export class HotEventsComponent {
 
   private loadHotEvents(): void {
     this.data.getEvents().subscribe(events => {
-      this.hotEvents = events
-        .filter(e => e.isHot)
+      // Show mix of: explicitly hot events + random upcoming events
+      const explicitHot = events.filter(e => e.isHot);
+      const upcoming = events
+        .filter(e => !e.isHot && new Date(e.date) > new Date())
+        .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+
+      // Shuffle upcoming events and take some randomly
+      const shuffled = [...upcoming].sort(() => Math.random() - 0.5);
+
+      this.hotEvents = [
+        ...explicitHot,
+        ...shuffled.slice(0, 5)
+      ]
         .sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))
-        .slice(0, 6);
+        .slice(0, 8); // Show up to 8 hot events
     });
   }
 }

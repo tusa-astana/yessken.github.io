@@ -5,8 +5,8 @@ import { Component } from '@angular/core';
   standalone: true,
   template: `
     <div class="open-from-bot">
-      <h1>TUSA</h1>
-      <p>Откройте TUSA в Telegram, чтобы находить события в Астане и получать билеты без регистрации и паролей.</p>
+      <h1>Astana Party</h1>
+      <p>Откройте Astana Party в Telegram, чтобы находить события в Астане и получать билеты без регистрации и паролей.</p>
       <a class="tg-link" href="https://t.me/tusa_astana_bot" target="_blank" rel="noopener">Открыть приложение</a>
     </div>
   `,

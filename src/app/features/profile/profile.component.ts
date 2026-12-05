@@ -16,7 +16,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
       <header class="page-heading">
         <span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span>
         <h1>Профиль</h1>
-        <p>Подписка Organizer Pro, поддержка TUSA и быстрый доступ к разделам.</p>
+        <p>Подписка Organizer Pro, поддержка Astana Party и быстрый доступ к разделам.</p>
       </header>
       @if (user(); as u) {
         <section class="user-card" aria-label="Аккаунт Telegram">
@@ -31,8 +31,8 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
       } @else {
         <section class="user-card guest-card">
           <span class="avatar avatar-fallback" aria-hidden="true">T</span>
-          <div class="user-details"><span class="connected">Гостевой режим</span><h2>Откройте TUSA в Telegram</h2><p>Чтобы управлять профилем, подпиской и донатом, войдите через бота.</p></div>
-          <a class="telegram-mark" href="https://t.me/tusa_astana_bot" aria-label="Открыть бота TUSA">↗</a>
+          <div class="user-details"><span class="connected">Гостевой режим</span><h2>Откройте Astana Party в Telegram</h2><p>Чтобы управлять профилем, подпиской и донатом, войдите через бота.</p></div>
+          <a class="telegram-mark" href="https://t.me/tusa_astana_bot" aria-label="Открыть бота Astana Party">↗</a>
         </section>
       }
 
@@ -40,7 +40,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
         <div class="pro-heading">
           <div>
             <span class="eyebrow">ПОДДЕРЖКА РАЗРАБОТЧИКА</span>
-            <h2 id="support-title">Поддержать TUSA</h2>
+            <h2 id="support-title">Поддержать Astana Party</h2>
           </div>
           <span class="pro-price">Stars</span>
         </div>
@@ -89,7 +89,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
       </section>
 
       <section class="account-section" aria-labelledby="account-links-title">
-        <div class="section-heading"><h2 id="account-links-title">Быстрый доступ</h2><span>ВАШ TUSA</span></div>
+        <div class="section-heading"><h2 id="account-links-title">Быстрый доступ</h2><span>ВАШ Astana Party</span></div>
         <nav class="quick-links" aria-label="Разделы профиля">
           <a class="nav-card" routerLink="/my-tickets" queryParamsHandling="preserve"><span class="nav-icon">▤</span><span><strong>Архив билетов</strong><small>Ранее оформленные билеты · RSVP не билет</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
           <a class="nav-card" routerLink="/organizer/insights" queryParamsHandling="preserve"><span class="nav-icon">↗</span><span><strong>Интерес к событиям</strong><small>Открытия, отправки ссылки и RSVP</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
@@ -101,7 +101,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
       </section>
       @if (adminToolsAvailable()) {
         <section class="admin-tools" aria-labelledby="admin-tools-title">
-          <div><span class="eyebrow">TUSA / ADMIN</span><h2 id="admin-tools-title">Управление</h2></div>
+          <div><span class="eyebrow">Astana Party / ADMIN</span><h2 id="admin-tools-title">Управление</h2></div>
           <a routerLink="/admin/event-review" queryParamsHandling="preserve">Очередь модерации <span aria-hidden="true">→</span></a>
           <a routerLink="/admin/analytics" queryParamsHandling="preserve">Аналитика пилота <span aria-hidden="true">→</span></a>
           <a routerLink="/admin/bot-messages" queryParamsHandling="preserve">Сообщения боту <span aria-hidden="true">→</span></a>

@@ -18,7 +18,7 @@ interface WorkBoardTable {
   template: `
     <main class="board-page">
       <header class="heading">
-        <span class="eyebrow">TUSA / ADMIN</span>
+        <span class="eyebrow">Astana Party / ADMIN</span>
         <h1>{{ i18n.t('analytics.boardHeading') }}</h1>
         <p>{{ i18n.t('analytics.boardDescription') }}</p>
       </header>

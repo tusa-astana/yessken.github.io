@@ -76,9 +76,9 @@ function telegramSourceUrlValidator(control: AbstractControl): ValidationErrors 
             </label>
             <label>Время <input formControlName="time" type="time" /></label>
             <label>Категория <select formControlName="category"><option value="концерт">Концерт</option><option value="вечеринка">Вечеринка</option><option value="развлечения">Развлечения</option></select></label>
-            <label>Цена от организатора, ₸<input formControlName="price" type="number" min="0" placeholder="0 — бесплатно по данным организатора" /><small class="field-hint">TUSA не продаёт билеты и не принимает оплату за вход. Уточните у организатора, где получить билет.</small></label>
+            <label>Цена от организатора, ₸<input formControlName="price" type="number" min="0" placeholder="0 — бесплатно по данным организатора" /><small class="field-hint">Astana Party не продаёт билеты и не принимает оплату за вход. Уточните у организатора, где получить билет.</small></label>
             <label>Название билетного дистрибьютора<input formControlName="ticketSellerName" type="text" maxlength="100" placeholder="Например, официальный билетный сервис" /></label>
-            <label>Ссылка на страницу события у дистрибьютора<input formControlName="ticketUrl" type="url" inputmode="url" placeholder="https://…" /><small class="field-hint">Необязательно для бесплатной публикации. TUSA не оформляет и не продаёт билеты; оба поля проверит модератор.</small></label>
+            <label>Ссылка на страницу события у дистрибьютора<input formControlName="ticketUrl" type="url" inputmode="url" placeholder="https://…" /><small class="field-hint">Необязательно для бесплатной публикации. Astana Party не оформляет и не продаёт билеты; оба поля проверит модератор.</small></label>
             @if (ticketSellerErrorVisible()) { <p class="field-error wide" role="alert">Укажите и название билетного дистрибьютора, и его HTTPS-ссылку — либо оставьте оба поля пустыми.</p> }
           </div>
         </section>
@@ -114,7 +114,7 @@ function telegramSourceUrlValidator(control: AbstractControl): ValidationErrors 
         </section>
         <div class="submit-panel">
           <button type="submit" [disabled]="submitting()">{{ submitting() ? 'Отправляем заявку…' : 'Отправить заявку' }} <span aria-hidden="true">→</span></button>
-          <small>Нажимая кнопку, вы отправляете заявку на модерацию TUSA.</small>
+          <small>Нажимая кнопку, вы отправляете заявку на модерацию Astana Party.</small>
         </div>
       </form>
       @if (success()) {

@@ -1,15 +1,16 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, switchMap } from 'rxjs';
 import { MockDataService } from './mock-data.service';
 import { EventsApiService } from './events-api.service';
+import { FirebaseEventsService } from './firebase-events.service';
 import type { TransportEventItem, AdminEventReport, AdminSalesSummary, EventItem, EventPromotionInvoice, EventPromotionOffer, OrganizerEngagementRow, OrganizerOrderRow, OrganizerSubscriptionOffer, OrganizerSubscriptionStatus, Ticket, TelegramGroupItem } from '../types/event.model';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class DataService {
+  firebaseEvents = inject(FirebaseEventsService);
+
   private get useApi(): boolean {
-    // For now, always use mock data (frontend-only app)
-    // Can be overridden with ?api=1 for testing
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('api') === '1') return true;
@@ -35,8 +36,10 @@ export class DataService {
       }
       return of(list);
     }));
-    // Frontend-only: return mock data immediately
+    // Frontend-only: return mock data + Firebase new events
     let list = this.mock.getEvents();
+    list = [...list, ...this.firebaseEvents.newEvents()];
+    list = list.filter((e, idx, arr) => arr.findIndex(x => x.id === e.id) === idx);
     if (category) list = list.filter((e) => e.category === category);
     return of(list);
   }

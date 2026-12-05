@@ -11,7 +11,7 @@ import { InterestsApiService } from './interests-api.service';
   template: `
     <main class="moderation-page">
       <header>
-        <p class="eyebrow">TUSA · МОДЕРАЦИЯ</p>
+        <p class="eyebrow">Astana Party · МОДЕРАЦИЯ</p>
         <h1>Предложенные сообщества</h1>
         <p>Публичные ссылки видны в интерес-группах только после проверки. Проверяй ссылку, название и соответствие выбранным интересам.</p>
       </header>
@@ -19,7 +19,7 @@ import { InterestsApiService } from './interests-api.service';
       @if (loading() && communities() === null) {
         <p class="state">Загружаем очередь…</p>
       } @else if (communities() === null) {
-        <div class="state error" role="alert"><strong>Нет доступа или API недоступен</strong><span>Очередь доступна только администраторам TUSA в Telegram.</span><button type="button" (click)="refresh()">Повторить</button></div>
+        <div class="state error" role="alert"><strong>Нет доступа или API недоступен</strong><span>Очередь доступна только администраторам Astana Party в Telegram.</span><button type="button" (click)="refresh()">Повторить</button></div>
       } @else if (!communities()?.length) {
         <div class="state"><strong>Новых предложений нет</strong></div>
       } @else {

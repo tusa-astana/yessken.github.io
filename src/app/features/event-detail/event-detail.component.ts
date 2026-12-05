@@ -1,10 +1,12 @@
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DataService } from '../../core/services/data.service';
 import { AnalyticsService } from '../../core/services/analytics.service';
 import { TelegramService } from '../../core/services/telegram.service';
+import { SocialService } from '../../core/services/social.service';
 import { I18nService } from '../../core/services/i18n.service';
 import type { EventItem, EventPromotionOffer } from '../../core/types/event.model';
 import QRCode from 'qrcode';
@@ -20,7 +22,7 @@ import QRCode from 'qrcode';
           @if (ev.imageUrl && !imageUnavailable()) {
             <img [src]="ev.imageUrl" [alt]="''" class="cover" fetchpriority="high" (error)="imageUnavailable.set(true)" />
           } @else {
-            <div class="cover-fallback" aria-hidden="true"><span>TUSA · АСТАНА</span><strong>{{ ev.category }}</strong></div>
+            <div class="cover-fallback" aria-hidden="true"><span>Astana Party · АСТАНА</span><strong>{{ ev.category }}</strong></div>
           }
           <div class="hero-content">
             <div class="heading-row">
@@ -41,6 +43,22 @@ import QRCode from 'qrcode';
           @if (ev.ticketUrl) {
             <a class="external-ticket-link" [href]="ev.ticketUrl" target="_blank" rel="noopener noreferrer" (click)="trackTicketSellerClick(ev)">Билеты у {{ ev.ticketSellerName || 'внешнего дистрибьютора' }} ↗</a>
           }
+          <button type="button" class="support-dev-btn" (click)="supportDeveloper()">
+            ☕ Поддержать разработчика Astana Party
+          </button>
+
+          <div class="reactions-panel">
+            <strong>Как тебе событие?</strong>
+            <div class="reactions">
+              <button
+                *ngFor="let emoji of ['👍', '❤️', '🔥', '😍', '🎉']"
+                class="reaction-btn"
+                [class.active]="social.getUserReaction(ev.id) === emoji"
+                (click)="social.addReaction(ev.id, emoji)">
+                {{ emoji }} <span *ngIf="getReactionCount(ev.id, emoji)">{{ getReactionCount(ev.id, emoji) }}</span>
+              </button>
+            </div>
+          </div>
           @if (ev.telegramSourceUrl) { <a class="source-link" [href]="ev.telegramSourceUrl" target="_blank" rel="noopener noreferrer">Пост-источник в Telegram ↗</a> }
           @if (ev.sourceUrl) { <a class="source-link" [href]="ev.sourceUrl" target="_blank" rel="noopener noreferrer">Официальный источник события ↗</a>@if (ev.sourceVerifiedAtUtc) { <small class="source-checked">Источник проверен {{ ev.sourceVerifiedAtUtc | date:'d MMM y' }}</small> } }
           <p class="description">{{ ev.description }}</p>
@@ -193,24 +211,30 @@ export class EventDetailComponent implements OnInit {
     private data: DataService,
     private analytics: AnalyticsService,
     protected telegram: TelegramService,
+    protected social: SocialService,
+    private destroy: DestroyRef
   ) {}
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      this.analytics.track('event_open', id);
-      this.data.getEventById(id).subscribe((ev) => {
-        this.imageUnavailable.set(false);
-        this.event.set(ev ?? null);
-        if (ev) this.generateQr(ev);
-        if (ev && this.telegram.isInTelegram) {
-          this.data.getEventPromotionOffer(id).subscribe((offer) => this.promotionOffer.set(offer));
-        }
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroy))
+      .subscribe(params => {
+        const id = params.get('id');
+        if (!id) return;
+
+        this.analytics.track('event_open', id);
+        this.data.getEventById(id).pipe(takeUntilDestroyed(this.destroy)).subscribe((ev) => {
+          this.imageUnavailable.set(false);
+          this.event.set(ev ?? null);
+          if (ev) this.generateQr(ev);
+          if (ev && this.telegram.isInTelegram) {
+            this.data.getEventPromotionOffer(id).pipe(takeUntilDestroyed(this.destroy)).subscribe((offer) => this.promotionOffer.set(offer));
+          }
+        });
+        this.data.getEventGoing(id).pipe(takeUntilDestroyed(this.destroy)).subscribe((going) => {
+          if (going) this.event.update((current) => current ? { ...current, ...going } : current);
+        });
       });
-      this.data.getEventGoing(id).subscribe((going) => {
-        if (going) this.event.update((current) => current ? { ...current, ...going } : current);
-      });
-    }
   }
 
   formatEventDate(date: string): string {
@@ -279,7 +303,7 @@ export class EventDetailComponent implements OnInit {
 
   async share(ev: EventItem): Promise<void> {
     const url = this.telegram.miniAppLink(`event_${ev.id}`);
-    const text = `${ev.title} — ${ev.date} в ${ev.place}. Подробнее в TUSA.`;
+    const text = `${ev.title} — ${ev.date} в ${ev.place}. Подробнее в Astana Party.`;
     this.analytics.track('event_share', ev.id, `tusa-event-${ev.id}`);
     try {
       if (typeof navigator !== 'undefined' && navigator.share) {
@@ -297,7 +321,7 @@ export class EventDetailComponent implements OnInit {
 
   shareText(ev: EventItem): string {
     const url = this.telegram.miniAppLink(`event_${ev.id}`);
-    return `${ev.title}\n${ev.date} · ${ev.time} · ${ev.place}\nПодробнее в TUSA: ${url}`;
+    return `${ev.title}\n${ev.date} · ${ev.time} · ${ev.place}\nПодробнее в Astana Party: ${url}`;
   }
 
   async copyShareText(ev: EventItem): Promise<void> {
@@ -307,8 +331,29 @@ export class EventDetailComponent implements OnInit {
     setTimeout(() => this.copyLabel.set(''), 2200);
   }
 
+  supportDeveloper(): void {
+    if (this.telegram.isInTelegram) {
+      // In Telegram: Use TG Payments
+      this.telegram.openInvoice('https://t.me/xanoq/32', (status) => {
+        if (status === 'paid') {
+          this.shareLabel.set('Спасибо за поддержку! 💙');
+          setTimeout(() => this.shareLabel.set(''), 3000);
+        }
+      });
+    } else {
+      // On web: Open Ko-Fi or external support link
+      window.open('https://ko-fi.com/yessken', '_blank');
+      this.shareLabel.set('Открылась страница поддержки');
+      setTimeout(() => this.shareLabel.set(''), 3000);
+    }
+  }
+
   private async generateQr(ev: EventItem): Promise<void> {
     const url = this.telegram.miniAppLink(`event_${ev.id}`);
     this.qrCode.set(await QRCode.toDataURL(url, { width: 220, margin: 1, errorCorrectionLevel: 'M' }));
+  }
+
+  getReactionCount(eventId: string, emoji: string): number {
+    return this.social.getEventReactions(eventId).find(r => r.emoji === emoji)?.count || 0;
   }
 }
