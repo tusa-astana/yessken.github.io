@@ -9,7 +9,7 @@ import { I18nService } from '../services/i18n.service';
       <div class="donation-content">
         <h3>{{ i18n.t('donation.title') }}</h3>
         <p>{{ i18n.t('donation.message') }}</p>
-        <a href="https://ko-fi.com/yessken" target="_blank" rel="noopener noreferrer" class="donation-link">
+        <a href="https://t.me/astana_party_bot?start=donate" target="_blank" rel="noopener noreferrer" class="donation-link">
           {{ i18n.t('donation.button') }}
         </a>
       </div>

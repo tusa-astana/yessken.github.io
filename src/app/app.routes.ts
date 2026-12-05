@@ -21,6 +21,8 @@ export const routes: Routes = [
   { path: 'map', redirectTo: 'city-map' },
   { path: 'tg-groups', loadComponent: () => import('./features/tg-groups/tg-groups.component').then((m) => m.TgGroupsComponent) },
   { path: 'create-event', loadComponent: () => import('./features/create-event/create-event.component').then((m) => m.CreateEventComponent) },
+  { path: 'my-tickets', loadComponent: () => import('./features/my-tickets/my-tickets.component').then((m) => m.MyTicketsComponent) },
+  { path: 'terms', loadComponent: () => import('./features/ticket-terms/ticket-terms.component').then((m) => m.TicketTermsComponent) },
   { path: 'profile', loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent) },
   { path: 'games', loadComponent: () => import('./features/games/games.component').then((m) => m.GamesComponent) },
   { path: '**', redirectTo: 'events' },

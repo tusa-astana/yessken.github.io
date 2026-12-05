@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DataService } from '../../core/services/data.service';
@@ -15,12 +15,13 @@ import { HotEventsComponent } from '../../core/components/hot-events.component';
 import { NearbyPlacesComponent } from '../../core/components/nearby-places.component';
 import { EventRouletteComponent } from '../../core/components/event-roulette.component';
 import { EventsMapComponent } from '../../core/components/events-map.component';
+import { SkeletonLoaderComponent } from '../../core/components/skeleton-loader.component';
 import type { EventItem } from '../../core/types/event.model';
 
 @Component({
   selector: 'app-events-list',
   standalone: true,
-  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent, EventRouletteComponent, EventsMapComponent],
+  imports: [CommonModule, RouterLink, ActivityFeedComponent, StreaksDisplayComponent, HotEventsComponent, NearbyPlacesComponent, EventRouletteComponent, EventsMapComponent, SkeletonLoaderComponent],
   template: `
     <div class="events-list">
       <header class="hero">
@@ -30,6 +31,7 @@ import type { EventItem } from '../../core/types/event.model';
           <p class="hero-subtitle">{{ i18n.t('events.subtitle') }}</p>
           <div class="hero-actions">
             <a routerLink="/create-event" class="organizer-link" queryParamsHandling="preserve">{{ i18n.t('events.organizer') }} <span aria-hidden="true">→</span></a>
+            <a routerLink="/games" class="together-link" queryParamsHandling="preserve">🎮 {{ i18n.t('nav.games') }} <span aria-hidden="true">↗</span></a>
             <a routerLink="/meetups" class="together-link" queryParamsHandling="preserve">{{ i18n.t('nav.meetups') }} <span aria-hidden="true">↗</span></a>
             <a routerLink="/interests" [queryParams]="{ group: 'board-games' }" queryParamsHandling="merge" class="hobbies-link">{{ i18n.t('events.hobbies') }} <span aria-hidden="true">↗</span></a>
           </div>
@@ -40,24 +42,24 @@ import type { EventItem } from '../../core/types/event.model';
         </aside>
       </header>
 
-      <!-- Hot Events с анимациями -->
-      <app-hot-events />
-
-      <!-- Nearby Places по районам -->
-      <app-nearby-places />
-
-      <!-- Event Roulette - случайное событие -->
-      <app-event-roulette />
-
-      <!-- Map Events -->
-      <app-events-map />
-
-      <!-- Engagement Features -->
-      <div class="engagement-section">
-        <app-activity-feed />
-        <app-streaks-display />
+      <div class="section-tabs" role="tablist" aria-label="Разделы афиши">
+        @for (tab of sectionTabs; track tab.id) {
+          <button type="button" role="tab" [attr.aria-selected]="section() === tab.id" [class.active]="section() === tab.id" (click)="section.set(tab.id)">{{ tab.label }}</button>
+        }
       </div>
 
+      @switch (section()) {
+        @case ('nearby') { <app-nearby-places /> }
+        @case ('map') { <app-events-map /> }
+        @case ('fun') {
+          <app-event-roulette />
+          <div class="engagement-section">
+            <app-activity-feed />
+            <app-streaks-display />
+          </div>
+        }
+        @default {
+          <app-hot-events />
       <section class="discovery" aria-labelledby="discovery-title">
         <div class="discovery-heading">
           <div><p class="section-kicker">{{ i18n.brandCity().toUpperCase() }}</p><h2 id="discovery-title">{{ historyView() ? i18n.t('events.archive') : i18n.t('events.allTitle') }}</h2></div>
@@ -70,32 +72,32 @@ import type { EventItem } from '../../core/types/event.model';
         <div class="filters" aria-label="Фильтры событий">
         <label class="search-label">
           <span class="visually-hidden">Поиск событий</span>
-          <input type="search" [placeholder]="i18n.t('events.searchPlaceholder')" [value]="searchQuery" (input)="onSearchInput($any($event.target).value)" />
+          <input type="search" [placeholder]="i18n.t('events.searchPlaceholder')" [value]="searchQuery()" (input)="onSearchInput($any($event.target).value)" />
         </label>
-        <select aria-label="Категория события" (change)="onCategoryChange($any($event.target).value)">
+        <select aria-label="Категория события" [value]="category()" (change)="onCategoryChange($any($event.target).value)">
           <option value="">{{ i18n.t('events.filters.all') }}</option>
-          <option value="концерт">Концерт</option>
-          <option value="вечеринка">Вечеринка</option>
-          <option value="развлечения">Развлечения</option>
+          @for (option of categoryOptions(); track option) {
+            <option [value]="option">{{ option }}</option>
+          }
         </select>
-        @if (!historyView()) { <select aria-label="Дата проведения" (change)="dateFilter = $any($event.target).value">
+        @if (!historyView()) { <select aria-label="Дата проведения" [value]="dateFilter()" (change)="dateFilter.set($any($event.target).value)">
           <option value="">Любая дата</option>
           <option value="today">Сегодня</option>
           <option value="weekend">Эти выходные</option>
         </select> }
-        <select aria-label="Цена, указанная организатором" (change)="priceFilter = $any($event.target).value">
+        <select aria-label="Цена, указанная организатором" [value]="priceFilter()" (change)="priceFilter.set($any($event.target).value)">
           <option value="">Любая цена</option>
           <option value="free">{{ i18n.t('events.filters.free') }}</option>
           <option value="under5000">{{ i18n.t('events.filters.under5000') }}</option>
         </select>
         </div>
       </section>
-      @if (loading()) { <p class="state" role="status">{{ i18n.t('events.loading') }}</p> }
+      @if (loading()) { <div role="status" [attr.aria-label]="i18n.t('events.loading')"><app-skeleton-loader /></div> }
       @else if (!filteredEvents().length) {
         <div class="state"><strong>{{ data.eventsError() ? 'Не удалось загрузить события' : (historyView() ? i18n.t('events.archiveEmpty') : i18n.t('events.empty')) }}</strong><span>{{ data.eventsError() ? 'Проверьте соединение с сервером.' : (historyView() ? '' : 'Попробуйте изменить фильтры.') }}</span><button type="button" (click)="reload()">{{ data.eventsError() ? i18n.t('events.retry') : i18n.t('events.reset') }}</button></div>
       } @else {
       <div class="cards">
-        @for (event of filteredEvents(); track event.id; let first = $first) {
+        @for (event of visibleEvents(); track event.id; let first = $first) {
           <div class="card-wrapper">
             <a [routerLink]="['/events', event.id]" class="card" queryParamsHandling="preserve">
               <div class="card-media">
@@ -148,6 +150,11 @@ import type { EventItem } from '../../core/types/event.model';
           </div>
         }
       </div>
+      @if (hasMore()) {
+        <button type="button" class="load-more" (click)="showMore()">Показать ещё · {{ filteredEvents().length - visibleEvents().length }}</button>
+      }
+      }
+        }
       }
     </div>
   `,
@@ -213,6 +220,10 @@ import type { EventItem } from '../../core/types/event.model';
       .action-button:active { transform: scale(0.9); }
       .heart-button.active { animation: heartBeat 0.5s ease; }
       @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+      .section-tabs { display: flex; gap: .45rem; margin: 0 0 1rem; overflow-x: auto; scrollbar-width: none; }
+      .section-tabs button { flex: 0 0 auto; min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--tg-line); border-radius: 999px; background: var(--tg-surface); color: var(--tg-muted); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+      .section-tabs button.active { border-color: var(--tg-button); background: color-mix(in srgb, var(--tg-button) 10%, var(--tg-surface)); color: var(--tg-button); }
+      .load-more { display: block; margin: 1.25rem auto 0; min-height: 2.75rem; padding: 0 1.5rem; border: 1px solid var(--tg-line); border-radius: 999px; background: var(--tg-surface); color: var(--tg-button); font: inherit; font-weight: 700; cursor: pointer; }
       .engagement-section { max-width: 1200px; margin: 2rem auto 0; padding: 0 1.25rem; animation: fadeIn 0.5s ease-out; }
       @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
       @media (max-width: 600px) {
@@ -234,10 +245,19 @@ import type { EventItem } from '../../core/types/event.model';
   ],
 })
 export class EventsListComponent implements OnInit, OnDestroy {
-  searchQuery = '';
-  category = '';
-  dateFilter = '';
-  priceFilter = '';
+  searchQuery = signal('');
+  category = signal('');
+  dateFilter = signal('');
+  priceFilter = signal('');
+  section = signal<'events' | 'nearby' | 'map' | 'fun'>('events');
+  readonly sectionTabs = [
+    { id: 'events', label: '📅 Афиша' },
+    { id: 'nearby', label: '📍 Рядом' },
+    { id: 'map', label: '🗺️ Карта' },
+    { id: 'fun', label: '🎲 Играть' },
+  ] as const;
+  private readonly pageSize = 24;
+  private visibleCount = signal(this.pageSize);
   loading = signal(true);
   events = signal<EventItem[]>([]);
   failedImageIds = signal<ReadonlySet<string>>(new Set());
@@ -250,8 +270,15 @@ export class EventsListComponent implements OnInit, OnDestroy {
   private readonly eventUtils = inject(EventUtilsService);
   private readonly confetti = inject(ConfettiService);
   private searchAnalyticsTimer: ReturnType<typeof setTimeout> | null = null;
+  private loadTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(protected data: DataService, protected analytics: AnalyticsService) {}
+  constructor(protected data: DataService, protected analytics: AnalyticsService) {
+    // Любое изменение выборки возвращает список к первой странице.
+    effect(() => {
+      this.filteredEvents();
+      untracked(() => this.visibleCount.set(this.pageSize));
+    });
+  }
 
   ngOnInit(): void {
     this.analytics.track('catalog_view');
@@ -265,26 +292,30 @@ export class EventsListComponent implements OnInit, OnDestroy {
   private setHistoryView(isHistory: boolean): void {
     if (this.historyView() === isHistory) return;
     this.historyView.set(isHistory);
-    this.searchQuery = '';
-    this.category = '';
-    this.dateFilter = '';
-    this.priceFilter = '';
+    this.resetFilters();
     this.loadEvents(isHistory);
   }
 
   private loadEvents(isHistory: boolean): void {
     this.loading.set(true);
+    if (this.loadTimeout) clearTimeout(this.loadTimeout);
     const request = isHistory ? this.data.getPastEvents() : this.data.getEvents();
     request.subscribe((list) => {
       this.events.set(list);
-      this.loading.set(false);
+      this.finishLoading();
     });
     // Failsafe: stop loading after 3 seconds
-    setTimeout(() => this.loading.set(false), 3000);
+    this.loadTimeout = setTimeout(() => this.finishLoading(), 3000);
+  }
+
+  private finishLoading(): void {
+    if (this.loadTimeout) clearTimeout(this.loadTimeout);
+    this.loadTimeout = null;
+    this.loading.set(false);
   }
 
   onSearchInput(value: string): void {
-    this.searchQuery = value;
+    this.searchQuery.set(value);
     if (this.searchAnalyticsTimer) clearTimeout(this.searchAnalyticsTimer);
     this.searchAnalyticsTimer = setTimeout(() => {
       const terms = [...new Set(value.toLocaleLowerCase('ru').match(/\p{L}{3,24}/gu) ?? [])].slice(0, 5);
@@ -293,7 +324,7 @@ export class EventsListComponent implements OnInit, OnDestroy {
   }
 
   onCategoryChange(value: string): void {
-    this.category = value;
+    this.category.set(value);
     if (value) this.analytics.track('category_filter', undefined, value);
   }
 
@@ -303,11 +334,17 @@ export class EventsListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.searchAnalyticsTimer) clearTimeout(this.searchAnalyticsTimer);
+    if (this.loadTimeout) clearTimeout(this.loadTimeout);
   }
 
-  filteredEvents = () => {
+  categoryOptions = computed(() => [...new Set(this.events().map((event) => event.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ru')));
+
+  filteredEvents = computed(() => {
     const today = new Date();
-    const query = this.searchQuery.trim().toLocaleLowerCase('ru');
+    const query = this.searchQuery().trim().toLocaleLowerCase('ru');
+    const category = this.category();
+    const dateFilter = this.dateFilter();
+    const priceFilter = this.priceFilter();
     const day = today.getDay();
     const weekendStart = new Date(today);
     weekendStart.setDate(today.getDate() + (day === 0 ? 0 : 6 - day));
@@ -316,24 +353,29 @@ export class EventsListComponent implements OnInit, OnDestroy {
     return [...this.events()]
       .filter((event) => !query || [event.title, event.place, event.address, event.description, event.category]
         .some((value) => value?.toLocaleLowerCase('ru').includes(query)))
-      .filter((event) => !this.category || event.category === this.category)
-      .filter((event) => !this.dateFilter || this.matchesDateFilter(event.date, today, weekendStart, weekendEnd))
-      .filter((event) => !this.priceFilter || (this.priceFilter === 'free' ? event.price === 0 || event.price === null : (event.price ?? 0) <= 5000))
+      .filter((event) => !category || event.category === category)
+      .filter((event) => !dateFilter || this.matchesDateFilter(event.date, dateFilter, today, weekendStart, weekendEnd))
+      .filter((event) => !priceFilter || (priceFilter === 'free' ? event.price === 0 || event.price === null : (event.price ?? 0) <= 5000))
       .sort((a, b) => this.searchRelevance(b, query) - this.searchRelevance(a, query)
         || Number(b.featured) - Number(a.featured)
         || (this.historyView() ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)));
-  };
+  });
 
-  resetFilters(): void { this.searchQuery = ''; this.category = ''; this.dateFilter = ''; this.priceFilter = ''; }
+  visibleEvents = computed(() => this.filteredEvents().slice(0, this.visibleCount()));
+  hasMore = computed(() => this.visibleCount() < this.filteredEvents().length);
+
+  showMore(): void { this.visibleCount.update((count) => count + this.pageSize); }
+
+  resetFilters(): void { this.searchQuery.set(''); this.category.set(''); this.dateFilter.set(''); this.priceFilter.set(''); }
 
   reload(): void {
     if (this.data.eventsError()) this.loadEvents(this.historyView());
     else this.resetFilters();
   }
 
-  private matchesDateFilter(date: string, today: Date, weekendStart: Date, weekendEnd: Date): boolean {
+  private matchesDateFilter(date: string, filter: string, today: Date, weekendStart: Date, weekendEnd: Date): boolean {
     const value = new Date(`${date}T12:00:00`);
-    if (this.dateFilter === 'today') return value.toDateString() === today.toDateString();
+    if (filter === 'today') return value.toDateString() === today.toDateString();
     return value >= weekendStart && value <= weekendEnd;
   }
 

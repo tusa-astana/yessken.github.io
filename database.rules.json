@@ -1,0 +1,36 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "events": {
+      ".read": true,
+      ".indexOn": ["createdAt"]
+    },
+    "activity": {
+      ".read": true,
+      ".indexOn": ["timestamp"],
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['userId', 'action', 'eventId', 'eventTitle', 'timestamp'])",
+        "userId": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "action": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "eventId": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "eventTitle": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+        "$other": { ".validate": false }
+      }
+    },
+    "monthly_users": {
+      "$month": {
+        "$id": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['userId', 'timestamp'])",
+          "userId": { ".validate": "newData.isString() && newData.val().length <= 64" },
+          "timestamp": { ".validate": "newData.isNumber() && newData.val() <= now + 60000" },
+          "appVersion": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

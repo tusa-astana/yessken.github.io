@@ -339,8 +339,8 @@ export class EventDetailComponent implements OnInit {
       this.shareLabel.set('Открыт бот для поддержки');
       setTimeout(() => this.shareLabel.set(''), 3000);
     } else {
-      // On web: Open Ko-Fi or external support link
-      window.open('https://ko-fi.com/yessken', '_blank');
+      // On web: the same bot flow opens in the Telegram app
+      window.open('https://t.me/astana_party_bot?start=donate', '_blank');
       this.shareLabel.set('Открылась страница поддержки');
       setTimeout(() => this.shareLabel.set(''), 3000);
     }

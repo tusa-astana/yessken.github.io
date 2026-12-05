@@ -12,11 +12,12 @@
         }
       </div>
     </div>
-    <a routerLink="/interests" class="brand" queryParamsHandling="preserve"><strong>Astana Party</strong><span>{{ i18n.brandCity() }}</span></a>
+    <a routerLink="/events" class="brand" queryParamsHandling="preserve"><strong>Astana Party</strong><span>{{ i18n.brandCity() }}</span></a>
     <nav class="desktop-nav" [attr.aria-label]="i18n.t('nav.mainAria')">
-      <a routerLink="/interests" [class.active]="activeTab() === 'interests'" [attr.aria-current]="activeTab() === 'interests' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.interests') }}</a>
-      <a routerLink="/meetups" [class.active]="activeTab() === 'meetups'" [attr.aria-current]="activeTab() === 'meetups' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.meetups') }}</a>
       <a routerLink="/events" [class.active]="activeTab() === 'events'" [attr.aria-current]="activeTab() === 'events' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.events') }}</a>
+      <a routerLink="/meetups" [class.active]="activeTab() === 'meetups' || activeTab() === 'interests'" [attr.aria-current]="activeTab() === 'meetups' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.meetups') }}</a>
+      <a routerLink="/favorites" [class.active]="activeTab() === 'favorites'" [attr.aria-current]="activeTab() === 'favorites' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.favorites') }}</a>
+      <a routerLink="/games" [class.active]="activeTab() === 'games'" [attr.aria-current]="activeTab() === 'games' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.games') }}</a>
       <a routerLink="/profile" [class.active]="activeTab() === 'profile'" [attr.aria-current]="activeTab() === 'profile' ? 'page' : null" queryParamsHandling="preserve">{{ i18n.t('nav.profile') }}</a>
     </nav>
     <div class="topbar-right">
@@ -47,5 +48,5 @@
     <router-outlet />
   </main>
   <app-footer />
-  <app-mobile-nav />
+  <app-mobile-nav [activeTab]="activeTab()" />
 </div>

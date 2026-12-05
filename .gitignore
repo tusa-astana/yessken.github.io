@@ -8,6 +8,7 @@
 
 # Node
 /node_modules
+/functions/node_modules
 npm-debug.log
 yarn-error.log
 
@@ -42,6 +43,12 @@ __screenshots__/
 # Backend (separate repo)
 /backend
 
+# Firebase local cache
+/.firebase
+
 # System files
 .DS_Store
 Thumbs.db
+
+# Python runtime installed by the Windows python shim
+/Python

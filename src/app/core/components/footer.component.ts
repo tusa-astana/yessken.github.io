@@ -18,7 +18,7 @@ import { I18nService } from '../services/i18n.service';
           <ul>
             <li><a href="https://t.me/tusa_astana" target="_blank" rel="noopener noreferrer">Telegram Channel</a></li>
             <li><a href="https://t.me/astana_party_bot" target="_blank" rel="noopener noreferrer">Telegram Bot</a></li>
-            <li><a href="https://ko-fi.com/yessken" target="_blank" rel="noopener noreferrer">{{ i18n.t('footer.donate') }}</a></li>
+            <li><a href="https://t.me/astana_party_bot?start=donate" target="_blank" rel="noopener noreferrer">{{ i18n.t('footer.donate') }}</a></li>
           </ul>
         </div>
         <div class="footer-section">

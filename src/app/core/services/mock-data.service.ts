@@ -31,7 +31,7 @@ export class MockDataService {
   private partyTitles = ['🎉 Ночь танцев', '🍾 Корпоратив', '🎊 Birthday Bash', '💃 Диско вечер', '🕺 Вечеринка в стиле 80х', '🎭 Маскарад', '✨ Гала-концерт'];
   private sportTitles = ['🏃 Марафон', '⚽ Футбольный матч', '🏀 Баскетбольный турнир', '🎾 Теннисный турнир', '🏊 Плавание', '🚴 Велогонка', '🧗 Скалолазание'];
   private exhibitionTitles = ['🎨 Выставка современного искусства', '📸 Фотовыставка', '🎭 Театральная инсталляция', '🖼️ Галерея', '🗿 Скульптурный парк', '🌈 Арт-фестиваль', '🎪 Инсталляция'];
-  private brunchTitles = ['☕ Утренний брunch', '🥐 Французский брunch', '🍳 Бранч с видом', '🥂 Шампанский брunch', '🥞 Блинный брunch', '🍞 Хлебная мастерская', '🧈 Масло и маслины'];
+  private brunchTitles = ['☕ Утренний бранч', '🥐 Французский бранч', '🍳 Бранч с видом', '🥂 Шампанский бранч', '🥞 Блинный бранч', '🍞 Хлебная мастерская', '🧈 Масло и маслины'];
   private masterclassTitles = ['✏️ Рисование', '🎬 Кино-мастерская', '📸 Фотография', '🍳 Кулинария', '💻 Веб-дизайн', '🧵 Вязание', '🪵 Столярное дело'];
   private operaTitles = ['🎭 Травиата', '🎭 Кармен', '🎭 Евгений Онегин', '🎭 Мастер и Маргарита', '🎭 Борис Годунов', '🎭 Черевички'];
   private cinemaMovies = ['🎬 Оппенгеймер', '🎬 Барби', '🎬 Убийство в Восточном экспрессе', '🎬 Дюна 2', '🎬 Гладиатор 2', '🎬 Вулкан', '🎬 Мегамозг', '🎬 Ноэль'];
@@ -50,41 +50,55 @@ export class MockDataService {
     'Отличная возможность расширить круг общения',
   ];
 
+  private seededRandom(seed: number): () => number {
+    let state = seed >>> 0;
+    return () => {
+      state = (state + 0x6d2b79f5) >>> 0;
+      let t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
   private generateDemoEvents(count: number): EventItem[] {
+    // Детерминированный генератор: id события должен вести на одно и то же событие
+    // у всех пользователей и между перезагрузками (ссылки из бота, избранное).
+    const rng = this.seededRandom(20261205);
     const events: EventItem[] = [];
     for (let i = 1; i <= count; i++) {
-      const categoryIdx = Math.floor(Math.random() * this.categories.length);
+      const categoryIdx = Math.floor(rng() * this.categories.length);
       const category = this.categories[categoryIdx];
 
       let title = '';
       switch (category) {
-        case 'концерт': title = this.concertTitles[Math.floor(Math.random() * this.concertTitles.length)]; break;
-        case 'вечеринка': title = this.partyTitles[Math.floor(Math.random() * this.partyTitles.length)]; break;
-        case 'спорт': title = this.sportTitles[Math.floor(Math.random() * this.sportTitles.length)]; break;
-        case 'выставка': title = this.exhibitionTitles[Math.floor(Math.random() * this.exhibitionTitles.length)]; break;
-        case 'brunch': title = this.brunchTitles[Math.floor(Math.random() * this.brunchTitles.length)]; break;
-        case 'мастер-класс': title = this.masterclassTitles[Math.floor(Math.random() * this.masterclassTitles.length)]; break;
-        case 'опера': title = this.operaTitles[Math.floor(Math.random() * this.operaTitles.length)]; break;
-        case 'кино': title = this.cinemaMovies[Math.floor(Math.random() * this.cinemaMovies.length)]; break;
-        case 'театр': title = this.theaterTitles[Math.floor(Math.random() * this.theaterTitles.length)]; break;
-        case 'конференция': title = this.conferenceTitles[Math.floor(Math.random() * this.conferenceTitles.length)]; break;
-        case 'семинар': title = this.seminarTitles[Math.floor(Math.random() * this.seminarTitles.length)]; break;
-        case 'развлечения': title = this.entertainmentTitles[Math.floor(Math.random() * this.entertainmentTitles.length)]; break;
+        case 'концерт': title = this.concertTitles[Math.floor(rng() * this.concertTitles.length)]; break;
+        case 'вечеринка': title = this.partyTitles[Math.floor(rng() * this.partyTitles.length)]; break;
+        case 'спорт': title = this.sportTitles[Math.floor(rng() * this.sportTitles.length)]; break;
+        case 'выставка': title = this.exhibitionTitles[Math.floor(rng() * this.exhibitionTitles.length)]; break;
+        case 'brunch': title = this.brunchTitles[Math.floor(rng() * this.brunchTitles.length)]; break;
+        case 'мастер-класс': title = this.masterclassTitles[Math.floor(rng() * this.masterclassTitles.length)]; break;
+        case 'опера': title = this.operaTitles[Math.floor(rng() * this.operaTitles.length)]; break;
+        case 'кино': title = this.cinemaMovies[Math.floor(rng() * this.cinemaMovies.length)]; break;
+        case 'театр': title = this.theaterTitles[Math.floor(rng() * this.theaterTitles.length)]; break;
+        case 'конференция': title = this.conferenceTitles[Math.floor(rng() * this.conferenceTitles.length)]; break;
+        case 'семинар': title = this.seminarTitles[Math.floor(rng() * this.seminarTitles.length)]; break;
+        case 'развлечения': title = this.entertainmentTitles[Math.floor(rng() * this.entertainmentTitles.length)]; break;
         default: title = `${category.toUpperCase()} #${i}`;
       }
 
-      const description = this.descriptions[Math.floor(Math.random() * this.descriptions.length)];
-      const daysAhead = Math.floor(Math.random() * 90);
-      const hours = Math.floor(Math.random() * 24);
-      const minutes = Math.floor(Math.random() * 60);
+      const description = this.descriptions[Math.floor(rng() * this.descriptions.length)];
+      const daysAhead = Math.floor(rng() * 90);
+      const hours = 10 + Math.floor(rng() * 14);
+      const minutes = rng() < 0.5 ? 0 : 30;
       const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-      const placeObj = this.places[Math.floor(Math.random() * this.places.length)];
+      const placeObj = this.places[Math.floor(rng() * this.places.length)];
       const place = placeObj.name;
       const baseLat = placeObj.lat;
       const baseLng = placeObj.lng;
 
       const prices = [0, 2000, 3500, 5000, 7500, 10000, 15000, 20000];
-      const price = prices[Math.floor(Math.random() * prices.length)] || null;
+      const price = prices[Math.floor(rng() * prices.length)] || null;
 
       events.push({
         id: String(i),
@@ -129,6 +143,7 @@ export class MockDataService {
     },
   ];
 
+  private userEvents: EventItem[] = [];
   private userGoingEventIds = new Set<string>(['1', '5', '6', '16']);
 
   private tickets: Ticket[] = [
@@ -187,8 +202,13 @@ export class MockDataService {
       try {
         const events = JSON.parse(savedEvents) as EventItem[];
         if (Array.isArray(events)) {
-          const demoEvents = events.map((event) => ({ ...event, isDemo: true, ticketSalesEnabled: false }));
-          this.events = [...this.events, ...demoEvents.filter((saved) => !this.events.some((event) => event.id === saved.id))];
+          // В старых версиях в хранилище попадали все сгенерированные события и события без id — отбрасываем их.
+          const known = new Set(this.events.map((event) => event.id));
+          this.userEvents = events
+            .filter((saved) => typeof saved?.id === 'string' && saved.id && !known.has(saved.id))
+            .map((event) => ({ ...event, isDemo: true, ticketSalesEnabled: false }));
+          this.events = [...this.events, ...this.userEvents];
+          window.localStorage.setItem('tusa-events', JSON.stringify(this.userEvents));
         }
       } catch {
         window.localStorage.removeItem('tusa-events');
@@ -231,13 +251,14 @@ export class MockDataService {
   addEvent(event: Omit<EventItem, 'id'>): EventItem {
     const newEvent: EventItem = {
       ...event,
-      id: String(this.events.length + 1),
+      id: `user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
       isDemo: true,
       ticketSalesEnabled: false,
     };
     this.events.push(newEvent);
+    this.userEvents.push(newEvent);
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem('tusa-events', JSON.stringify(this.events));
+      window.localStorage.setItem('tusa-events', JSON.stringify(this.userEvents));
     }
     return newEvent;
   }

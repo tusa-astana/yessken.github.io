@@ -1,14 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { EventSourcesApiService, type EventSourceCandidate } from './event-sources-api.service';
 import { EventsApiService } from '../../core/services/events-api.service';
 import { AdminEventSourcesComponent } from './admin-event-sources.component';
 
+// Компонент принимает только будущие даты, поэтому дата кандидата считается от текущего дня.
+const futureDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
 const candidate: EventSourceCandidate = {
   id: 'candidate-1', sourceId: 'kazequestrian-rss', sourceName: 'Федерация конного спорта Казахстана',
   externalId: 'entry-1', sourceUrl: 'https://kazequestrian.kz/en/archives/1203', title: 'Cup in Astana',
-  summary: 'Official schedule', hobbyId: 'equestrian', eventDate: '2026-11-18', publishedAtUtc: '2026-11-06T09:00:10Z',
+  summary: 'Official schedule', hobbyId: 'equestrian', eventDate: futureDate, publishedAtUtc: '2026-11-06T09:00:10Z',
   eventTime: '10:00', eventPlace: 'Argymak Equestrian Complex', suggestedCategory: 'соревнование',
   importedAtUtc: '2026-11-10T00:00:00Z', status: 'pending', eventId: null,
 };
@@ -18,7 +22,7 @@ describe('AdminEventSourcesComponent', () => {
 
   it('imports a candidate and publishes it immediately without moderation', async () => {
     const convert = vi.fn(async () => 'pending-event-1');
-    const reviewPendingEvent = vi.fn(async () => ({ id: 'pending-event-1', status: 'approved' } as never));
+    const reviewPendingEvent = vi.fn(() => of({ id: 'pending-event-1', status: 'approved' } as never));
     await TestBed.configureTestingModule({
       imports: [AdminEventSourcesComponent],
       providers: [
@@ -33,7 +37,7 @@ describe('AdminEventSourcesComponent', () => {
 
     fixture.componentInstance.select(candidate);
     fixture.detectChanges();
-    expect(fixture.componentInstance.form.controls.date.value).toBe('2026-11-18');
+    expect(fixture.componentInstance.form.controls.date.value).toBe(futureDate);
     expect(fixture.componentInstance.form.controls.time.value).toBe('10:00');
     expect(fixture.componentInstance.form.controls.place.value).toBe('Argymak Equestrian Complex');
     expect(fixture.componentInstance.form.controls.category.value).toBe('соревнование');
@@ -49,7 +53,7 @@ describe('AdminEventSourcesComponent', () => {
     expect(fixture.componentInstance.formError()).toContain('подтверждение разрешения');
 
     fixture.componentInstance.form.patchValue({
-      date: '2026-11-18',
+      date: futureDate,
       place: 'Argymak Equestrian Complex',
       description: 'Проверенное своими словами описание турнира.',
       descriptionPermissionConfirmed: true,
@@ -67,7 +71,7 @@ describe('AdminEventSourcesComponent', () => {
 
   it('publishes a selected batch immediately after review and required details', async () => {
     const convertBatch = vi.fn(async () => [{ candidateId: candidate.id, eventId: 'pending-event-2', status: 'pending' as const }]);
-    const reviewPendingEvent = vi.fn(async () => ({ id: 'pending-event-2', status: 'approved' } as never));
+    const reviewPendingEvent = vi.fn(() => of({ id: 'pending-event-2', status: 'approved' } as never));
     await TestBed.configureTestingModule({
       imports: [AdminEventSourcesComponent],
       providers: [

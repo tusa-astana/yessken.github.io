@@ -82,7 +82,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
           </button>
           <p class="pro-note">Оплата в Telegram Stars · {{ offer()?.durationDays }} дней · без автосписания · условия до оплаты в боте</p>
         } @else {
-          <p class="pro-note">Подписка сейчас недоступна на сервере. Можно бесплатно отправить событие на модерацию или поддержать проект донатом выше.</p>
+          <p class="pro-note">Подписка пока недоступна. Можно бесплатно отправить событие на модерацию или поддержать проект донатом выше.</p>
           <a class="subscribe secondary-action" routerLink="/create-event">Разместить событие <span aria-hidden="true">→</span></a>
         }
         <a class="pro-terms" routerLink="/terms">Условия Organizer Pro и Stars</a>
@@ -92,7 +92,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
         <div class="section-heading"><h2 id="account-links-title">Быстрый доступ</h2><span>ВАШ Astana Party</span></div>
         <nav class="quick-links" aria-label="Разделы профиля">
           <a class="nav-card" routerLink="/my-tickets" queryParamsHandling="preserve"><span class="nav-icon">▤</span><span><strong>Архив билетов</strong><small>Ранее оформленные билеты · RSVP не билет</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
-          <a class="nav-card" routerLink="/organizer/insights" queryParamsHandling="preserve"><span class="nav-icon">↗</span><span><strong>Интерес к событиям</strong><small>Открытия, отправки ссылки и RSVP</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
+          <a class="nav-card" routerLink="/analytics" queryParamsHandling="preserve"><span class="nav-icon">↗</span><span><strong>Интерес к событиям</strong><small>Открытия, отправки ссылки и RSVP</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
           <a class="nav-card" routerLink="/create-event" queryParamsHandling="preserve"><span class="nav-icon">＋</span><span><strong>Разместить событие</strong><small>Бесплатная заявка на публикацию</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
           <a class="nav-card" routerLink="/events" queryParamsHandling="preserve"><span class="nav-icon">✳</span><span><strong>Афиша событий</strong><small>Найти, куда пойти</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
           <a class="nav-card" routerLink="/city-map" queryParamsHandling="preserve"><span class="nav-icon">⌖</span><span><strong>Карта города</strong><small>События рядом</small></span><span class="nav-arrow" aria-hidden="true">→</span></a>
@@ -196,7 +196,8 @@ export class ProfileComponent implements OnInit {
   private loadOffer(attempt: number): void {
     this.data.getOrganizerSubscriptionOffer().subscribe((offer) => {
       this.offer.set(offer);
-      if (offer?.available) {
+      // Ответ (даже «недоступно») окончателен; повторяем запрос только если сервер не ответил.
+      if (offer) {
         this.offerLoading.set(false);
         return;
       }

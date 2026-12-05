@@ -1,8 +1,17 @@
-import { Component, inject, OnInit, signal, viewChild, ElementRef } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import type { Subscription } from 'rxjs';
 import { DataService } from '../services/data.service';
 import type { EventItem } from '../types/event.model';
 import * as L from 'leaflet';
+
+const MAP_CATEGORIES: ReadonlyArray<{ value: string; label: string }> = [
+  { value: '', label: 'Все' },
+  { value: 'концерт', label: '🎸 Концерты' },
+  { value: 'вечеринка', label: '🎉 Вечеринки' },
+  { value: 'развлечения', label: '🎪 Развлечения' },
+];
 
 @Component({
   selector: 'app-events-map',
@@ -13,13 +22,12 @@ import * as L from 'leaflet';
       <div class="map-header">
         <h2>🗺️ События на карте Астаны</h2>
         <div class="map-controls">
-          <button class="filter-btn" [class.active]="filterCategory() === ''" (click)="filterCategory.set('')">Все</button>
-          <button class="filter-btn" [class.active]="filterCategory() === 'концерт'" (click)="filterCategory.set('концерт')">🎸 Концерты</button>
-          <button class="filter-btn" [class.active]="filterCategory() === 'клуб'" (click)="filterCategory.set('клуб')">🎉 Клубы</button>
-          <button class="filter-btn" [class.active]="filterCategory() === 'ресторан'" (click)="filterCategory.set('ресторан')">🍴 Еда</button>
+          @for (category of categories; track category.value) {
+            <button type="button" class="filter-btn" [class.active]="filterCategory() === category.value" [attr.aria-pressed]="filterCategory() === category.value" (click)="setCategory(category.value)">{{ category.label }}</button>
+          }
         </div>
       </div>
-      <div #mapElement class="map" id="astana-map"></div>
+      <div #mapElement class="map" id="astana-map" role="region" aria-label="Карта событий"></div>
       <div class="map-legend">
         <div class="legend-item">🔥 Горячие события</div>
         <div class="legend-item">📍 Обычные события</div>
@@ -121,72 +129,103 @@ import * as L from 'leaflet';
     }
   `]
 })
-export class EventsMapComponent implements OnInit {
+export class EventsMapComponent implements OnInit, AfterViewInit, OnDestroy {
   protected data = inject(DataService);
-  mapElement = viewChild<ElementRef>('mapElement');
+  private readonly router = inject(Router);
+  private readonly mapElement = viewChild<ElementRef<HTMLElement>>('mapElement');
 
+  readonly categories = MAP_CATEGORIES;
   filterCategory = signal<string>('');
   visibleEvents = signal<EventItem[]>([]);
+  private allEvents: EventItem[] = [];
   private map: L.Map | null = null;
   private markers: Map<string, L.Marker> = new Map();
+  private initTimer: ReturnType<typeof setTimeout> | null = null;
+  private subscription?: Subscription;
 
   ngOnInit(): void {
-    this.loadEvents();
-  }
-
-  ngAfterViewInit(): void {
-    setTimeout(() => this.initMap(), 100);
-  }
-
-  private loadEvents(): void {
-    this.data.getEvents().subscribe(events => {
-      const filtered = this.filterCategory()
-        ? events.filter(e => e.category.includes(this.filterCategory()))
-        : events;
-      this.visibleEvents.set(filtered);
-      this.updateMarkers(filtered);
+    this.subscription = this.data.getEvents().subscribe((events) => {
+      this.allEvents = events.filter((event) => Number.isFinite(event.lat) && Number.isFinite(event.lng) && (event.lat || event.lng));
+      this.applyFilter();
     });
   }
 
+  ngAfterViewInit(): void {
+    // Даём контейнеру получить размеры, иначе Leaflet рассчитает карту неверно.
+    this.initTimer = setTimeout(() => this.initMap(), 100);
+  }
+
+  ngOnDestroy(): void {
+    if (this.initTimer) clearTimeout(this.initTimer);
+    this.subscription?.unsubscribe();
+    this.map?.remove();
+    this.map = null;
+    this.markers.clear();
+  }
+
+  setCategory(category: string): void {
+    this.filterCategory.set(category);
+    this.applyFilter();
+  }
+
+  private applyFilter(): void {
+    const category = this.filterCategory();
+    const filtered = category ? this.allEvents.filter((event) => event.category === category) : this.allEvents;
+    this.visibleEvents.set(filtered);
+    this.updateMarkers(filtered);
+  }
+
   private initMap(): void {
-    if (this.map || !this.mapElement()) return;
+    const container = this.mapElement()?.nativeElement;
+    if (this.map || !container) return;
 
     // Координаты центра Астаны
-    this.map = L.map('astana-map').setView([51.1694, 71.4491], 12);
+    this.map = L.map(container).setView([51.1694, 71.4491], 12);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap',
       maxZoom: 19,
     }).addTo(this.map);
 
-    this.loadEvents();
+    this.updateMarkers(this.visibleEvents());
   }
 
   private updateMarkers(events: EventItem[]): void {
-    if (!this.map) return;
+    const map = this.map;
+    if (!map) return;
 
-    // Удаляем старые маркеры
-    this.markers.forEach(marker => this.map?.removeLayer(marker));
+    this.markers.forEach((marker) => map.removeLayer(marker));
     this.markers.clear();
 
-    // Добавляем новые маркеры
-    events.forEach(event => {
-      const icon = this.createIcon(event);
-      const marker = L.marker([event.lat, event.lng], { icon }).addTo(this.map!);
-
-      const popupContent = `
-        <div class="event-popup">
-          <h4>${event.title}</h4>
-          <p>⏰ ${event.time}</p>
-          <p>📍 ${event.place}</p>
-          <p>💰 ${event.price === 0 ? 'Бесплатно' : event.price + ' ₸'}</p>
-          <a href="/events/${event.id}" class="popup-link">Подробнее →</a>
-        </div>
-      `;
-
-      marker.bindPopup(popupContent);
+    events.forEach((event) => {
+      const marker = L.marker([event.lat, event.lng], { icon: this.createIcon(event) }).addTo(map);
+      marker.bindPopup(this.createPopup(event));
       this.markers.set(event.id, marker);
     });
+  }
+
+  /** Popup собирается из DOM-узлов: название и место приходят от организаторов и не должны попадать в HTML как есть. */
+  private createPopup(event: EventItem): HTMLElement {
+    const root = document.createElement('div');
+    root.className = 'event-popup';
+    const addLine = (tag: string, text: string, className?: string): HTMLElement => {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      if (className) element.className = className;
+      root.appendChild(element);
+      return element;
+    };
+    addLine('h4', event.title);
+    addLine('p', `⏰ ${event.time}`);
+    addLine('p', `📍 ${event.place}`);
+    addLine('p', `💰 ${event.price ? `${event.price} ₸` : 'Бесплатно'}`);
+    const link = addLine('a', 'Подробнее →', 'popup-link') as HTMLAnchorElement;
+    link.href = `/events/${encodeURIComponent(event.id)}`;
+    link.addEventListener('click', (click) => {
+      click.preventDefault();
+      void this.router.navigate(['/events', event.id]);
+    });
+    return root;
   }
 
   private createIcon(event: EventItem): L.DivIcon {

@@ -1,182 +1,101 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { TelegramService } from '../../core/services/telegram.service';
-import { environment } from '../../../environments/environment';
 import { InterestsApiService } from './interests-api.service';
 
-const apiBase = environment.apiUrl?.replace(/\/$/, '') ?? '';
-
 describe('InterestsApiService', () => {
-  let http: HttpTestingController;
   let service: InterestsApiService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        InterestsApiService,
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        { provide: TelegramService, useValue: { initData: 'verified-init-data' } },
-      ],
-    });
-    http = TestBed.inject(HttpTestingController);
+    window.localStorage.removeItem('tusa-interests');
+    TestBed.configureTestingModule({ providers: [InterestsApiService] });
     service = TestBed.inject(InterestsApiService);
   });
 
   afterEach(() => {
-    http.verify();
+    window.localStorage.removeItem('tusa-interests');
     TestBed.resetTestingModule();
   });
 
-  it('loads the curated interest groups from the API', async () => {
-    const loading = service.load();
-    const request = http.expectOne(`${apiBase}/api/interests`);
-    expect(request.request.method).toBe('GET');
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    request.flush([{ id: 'board-games', name: 'Настольные игры', description: 'Игры', emoji: '♟', memberCount: 2, isMember: true, notifyNewGatherings: false, communities: [], gatherings: [] }]);
-    await expect(loading).resolves.toEqual([{ id: 'board-games', name: 'Настольные игры', description: 'Игры', emoji: '♟', memberCount: 2, isMember: true, notifyNewGatherings: false, communities: [], gatherings: [] }]);
+  it('loads the default interest groups when nothing is saved', async () => {
+    const groups = await service.load();
+    expect(groups.length).toBeGreaterThan(0);
+    expect(groups.every((group) => !group.isMember && group.gatherings.length === 0)).toBe(true);
   });
 
-  it('submits a community with its selected interests using the verified Telegram identity', async () => {
-    const body = { title: 'Astana Reddit', description: '', platform: 'reddit' as const, url: 'https://www.reddit.com/r/Astana', interestIds: ['books', 'coffee'] };
-    const submission = service.submitCommunity(body);
-    const request = http.expectOne(`${apiBase}/api/interests/communities`);
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual(body);
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    request.flush({ id: 'community-id', status: 'pending' }, { status: 202, statusText: 'Accepted' });
-    await expect(submission).resolves.toBe(true);
+  it('falls back to defaults when saved data is corrupted', async () => {
+    window.localStorage.setItem('tusa-interests', '{not json');
+    expect((await service.load()).length).toBeGreaterThan(0);
   });
 
-  it('loads and reviews pending communities through admin endpoints', async () => {
-    const loading = service.loadPendingCommunities();
-    const request = http.expectOne(`${apiBase}/api/admin/interest-communities`);
-    expect(request.request.method).toBe('GET');
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    const pending = [{ id: 'community-id', title: 'Astana Reddit', description: '', platform: 'reddit', url: 'https://www.reddit.com/r/Astana', createdAt: '2026-11-10T00:00:00Z', interests: ['Книги'] }];
-    request.flush(pending);
-    await expect(loading).resolves.toEqual(pending);
+  it('joins and leaves a group without double counting', async () => {
+    const [group] = await service.load();
+    await expect(service.join(group.id, false, true)).resolves.toBe(true);
+    await expect(service.join(group.id, false, true)).resolves.toBe(true);
+    let saved = (await service.load()).find((item) => item.id === group.id)!;
+    expect(saved.isMember).toBe(true);
+    expect(saved.memberCount).toBe(group.memberCount + 1);
 
-    const review = service.reviewCommunity('community-id', 'approve');
-    const reviewRequest = http.expectOne(`${apiBase}/api/admin/interest-communities/community-id/review`);
-    expect(reviewRequest.request.method).toBe('POST');
-    expect(reviewRequest.request.body).toEqual({ action: 'approve' });
-    reviewRequest.flush(null);
-    await expect(review).resolves.toBe(true);
+    await service.leave(group.id);
+    await service.leave(group.id);
+    saved = (await service.load()).find((item) => item.id === group.id)!;
+    expect(saved.isMember).toBe(false);
+    expect(saved.memberCount).toBe(group.memberCount);
   });
 
-  it('loads the upcoming public plan feed without private identity headers', async () => {
-    const loading = service.loadUpcomingGatherings();
-    const request = http.expectOne(`${apiBase}/api/interests/gatherings/upcoming`);
-    expect(request.request.method).toBe('GET');
-    expect(request.request.headers.has('X-Telegram-Init-Data')).toBe(false);
-    const item = {
-      id: 'public-gathering-1',
-      interestId: 'board-games', interestName: 'Настольные игры', interestEmoji: '♟',
-      title: 'Партия для новичков', date: '2026-11-08', time: '18:30', place: 'Кофейня в центре',
-      details: '', goingCount: 1,
-    };
-    request.flush([item]);
-    await expect(loading).resolves.toEqual([item]);
+  it('rejects actions for unknown groups', async () => {
+    await expect(service.join('missing', false, false)).resolves.toBe(false);
+    await expect(service.createGathering('missing', { title: 'x', date: '2030-01-01', time: '19:00', place: 'x', details: '' })).resolves.toBeNull();
   });
 
-  it('loads public upcoming gathering previews without Telegram identity or attendee records', async () => {
-    const loading = service.loadUpcomingGatherings();
-    const request = http.expectOne(`${apiBase}/api/interests/gatherings/upcoming`);
-    expect(request.request.method).toBe('GET');
-    expect(request.request.headers.has('X-Telegram-Init-Data')).toBe(false);
-    const preview = {
-      interestId: 'board-games', interestName: 'Настольные игры', interestEmoji: '♟',
-      title: 'Партия в настолки', date: '2026-11-08', time: '18:30', place: 'Кофейня в центре',
-      details: 'Игры для новичков', goingCount: 2,
-    };
-    request.flush([preview]);
-    await expect(loading).resolves.toEqual([preview]);
+  it('persists a created gathering with a shareable id and lets the host cancel it', async () => {
+    const [group] = await service.load();
+    const created = await service.createGathering(group.id, { title: 'Настолки', date: '2099-01-01', time: '19:00', place: 'Кофейня', details: 'Приходите', isOpen: true });
+    expect(created?.id).toMatch(/^[a-f\d]{32}$/);
+    expect(created).toMatchObject({ isHost: true, userGoing: true, goingCount: 1, isOpen: true, details: 'Приходите' });
+
+    const saved = (await service.load()).find((item) => item.id === group.id)!;
+    expect(saved.gatherings.map((item) => item.title)).toEqual(['Настолки']);
+
+    await expect(service.cancelGathering(group.id, created!.id)).resolves.toBe(true);
+    expect((await service.load()).find((item) => item.id === group.id)!.gatherings).toEqual([]);
   });
 
-  it('joins a group with its privacy choices', async () => {
-    const joining = service.join('board-games', true, false);
-    const request = http.expectOne(`${apiBase}/api/interests/board-games/membership`);
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.body).toEqual({ isAnonymous: true, openToMeet: false });
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    request.flush(null);
-    await expect(joining).resolves.toBe(true);
+  it('tracks attendance on a gathering', async () => {
+    const [group] = await service.load();
+    const created = (await service.createGathering(group.id, { title: 'Встреча', date: '2099-01-01', time: '19:00', place: 'Парк', details: '' }))!;
+    await service.leaveGathering(group.id, created.id);
+    let gathering = (await service.load())[0].gatherings[0];
+    expect(gathering).toMatchObject({ userGoing: false, goingCount: 0 });
+
+    await service.joinGathering(group.id, created.id);
+    gathering = (await service.load())[0].gatherings[0];
+    expect(gathering).toMatchObject({ userGoing: true, goingCount: 1 });
   });
 
-  it('sends a behavior-based report for a member in the same interest group', async () => {
-    const reporting = service.report('running', 12345, 'harassment', 'Repeated unwanted messages.');
-    const request = http.expectOne(`${apiBase}/api/interests/running/reports`);
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({ targetTelegramUserId: 12345, reason: 'harassment', details: 'Repeated unwanted messages.' });
-    request.flush(null, { status: 202, statusText: 'Accepted' });
-    await expect(reporting).resolves.toBe(true);
+  it('attaches a submitted community to every selected interest', async () => {
+    const groups = await service.load();
+    const ids = [groups[0].id, groups[1].id];
+    await expect(service.submitCommunity({ title: 'Astana Reddit', description: '', platform: 'reddit', url: 'https://www.reddit.com/r/Astana', interestIds: ids })).resolves.toBe(true);
+
+    const saved = await service.load();
+    for (const id of ids) expect(saved.find((group) => group.id === id)!.communities?.map((community) => community.title)).toEqual(['Astana Reddit']);
+    expect(saved[2].communities).toEqual([]);
   });
 
-  it('creates a scheduled meetup at a public place for a group member', async () => {
-    const creation = service.createGathering('board-games', {
-      title: 'Партия в настолки',
-      date: '2026-11-08',
-      time: '18:30',
-      place: 'Кофейня в центре',
-      details: 'Возьмём лёгкие игры для новичков.',
-      isOpen: true,
-    });
-    const request = http.expectOne(`${apiBase}/api/interests/board-games/gatherings`);
-    expect(request.request.method).toBe('POST');
-    expect(request.request.body).toEqual({
-      title: 'Партия в настолки',
-      date: '2026-11-08',
-      time: '18:30',
-      place: 'Кофейня в центре',
-      details: 'Возьмём лёгкие игры для новичков.',
-      isOpen: true,
-    });
-    request.flush({ id: 'gathering-1' }, { status: 201, statusText: 'Created' });
-    await expect(creation).resolves.toBe(true);
+  it('refuses a community without a title or interests', async () => {
+    const [group] = await service.load();
+    await expect(service.submitCommunity({ title: ' ', description: '', platform: 'telegram', url: 'https://t.me/x', interestIds: [group.id] })).resolves.toBe(false);
+    await expect(service.submitCommunity({ title: 'Ok', description: '', platform: 'telegram', url: 'https://t.me/x', interestIds: [] })).resolves.toBe(false);
   });
 
-  it('creates a closed gathering without implicitly marking it open', async () => {
-    const creation = service.createGathering('board-games', {
-      title: 'Закрытая партия',
-      date: '2026-11-08',
-      time: '18:30',
-      place: 'Кофейня в центре',
-      details: '',
-      isOpen: false,
-    });
-    const request = http.expectOne(`${apiBase}/api/interests/board-games/gatherings`);
-    expect(request.request.body.isOpen).toBe(false);
-    request.flush({ id: 'gathering-closed' }, { status: 201, statusText: 'Created' });
-    await expect(creation).resolves.toBe(true);
-  });
+  it('lists only open upcoming gatherings in the public feed, soonest first', async () => {
+    const [group] = await service.load();
+    await service.createGathering(group.id, { title: 'Поздняя', date: '2099-02-01', time: '20:00', place: 'A', details: '', isOpen: true });
+    await service.createGathering(group.id, { title: 'Ранняя', date: '2099-01-01', time: '10:00', place: 'B', details: '', isOpen: true });
+    await service.createGathering(group.id, { title: 'Закрытая', date: '2099-01-02', time: '10:00', place: 'C', details: '', isOpen: false });
+    await service.createGathering(group.id, { title: 'Прошла', date: '2000-01-01', time: '10:00', place: 'D', details: '', isOpen: true });
 
-  it('saves Telegram gathering notification preference with the Telegram identity header', async () => {
-    const saving = service.setGatheringNotifications('board-games', true);
-    const request = http.expectOne(`${apiBase}/api/interests/board-games/notifications`);
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    expect(request.request.body).toEqual({ enabled: true });
-    request.flush(null);
-    await expect(saving).resolves.toBe(true);
-  });
-
-  it('marks a gathering notification read using the authenticated member endpoint', async () => {
-    const saving = service.markGatheringNotificationRead('board-games', '0123456789abcdef0123456789abcdef');
-    const request = http.expectOne(`${apiBase}/api/interests/board-games/gatherings/0123456789abcdef0123456789abcdef/notification/read`);
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    request.flush(null);
-    await expect(saving).resolves.toBe(true);
-  });
-
-  it('RSVPs to a scheduled meetup with the Telegram identity header', async () => {
-    const joining = service.joinGathering('board-games', 'gathering-1');
-    const request = http.expectOne(`${apiBase}/api/interests/board-games/gatherings/gathering-1/attendance`);
-    expect(request.request.method).toBe('PUT');
-    expect(request.request.headers.get('X-Telegram-Init-Data')).toBe('verified-init-data');
-    request.flush(null);
-    await expect(joining).resolves.toBe(true);
+    const feed = (await service.loadUpcomingGatherings())!;
+    expect(feed.map((item) => item.title)).toEqual(['Ранняя', 'Поздняя']);
+    expect(feed[0]).toMatchObject({ interestId: group.id, interestName: group.name });
   });
 });

@@ -44,8 +44,10 @@ import type { EventItem } from '../types/event.model';
                   <span class="card-price">
                     @if (event.price === 0) {
                       Бесплатно
-                    } @else {
+                    } @else if (event.price) {
                       {{ event.price }} ₸
+                    } @else {
+                      Цена у организатора
                     }
                   </span>
                   <span class="card-going">{{ event.goingCount || 0 }} идут →</span>

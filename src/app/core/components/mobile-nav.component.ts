@@ -1,28 +1,33 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, input } from '@angular/core';
+import { RouterLink, Router } from '@angular/router';
 import { I18nService } from '../services/i18n.service';
+
+type MobileTab = 'events' | 'meetups' | 'favorites' | 'games' | 'profile' | 'calendar' | 'interests';
 
 @Component({
   selector: 'app-mobile-nav',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [RouterLink],
   template: `
-    <nav class="mobile-nav" role="navigation" aria-label="Мобильная навигация">
-      <a routerLink="/events" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="nav-item">
-        <span class="icon">📅</span>
+    <nav class="mobile-nav" [attr.aria-label]="i18n.t('nav.mainAria')">
+      <a routerLink="/events" class="nav-item" [class.active]="isActive('events')" [attr.aria-current]="isActive('events') ? 'page' : null">
+        <span class="icon" aria-hidden="true">📅</span>
         <span class="label">{{ i18n.t('nav.events') }}</span>
       </a>
-      <button (click)="createEvent()" class="nav-item fab" type="button" title="Создать событие">
-        <span class="icon">➕</span>
-      </button>
-      <a routerLink="/games" routerLinkActive="active" class="nav-item">
-        <span class="icon">🎮</span>
-        <span class="label">Games</span>
+      <a routerLink="/meetups" class="nav-item" [class.active]="isActive('meetups')" [attr.aria-current]="isActive('meetups') ? 'page' : null">
+        <span class="icon" aria-hidden="true">🤝</span>
+        <span class="label">{{ i18n.t('nav.meetups') }}</span>
       </a>
-      <a routerLink="/favorites" routerLinkActive="active" class="nav-item">
-        <span class="icon">⭐</span>
+      <button (click)="createEvent()" class="nav-item fab" type="button" [attr.aria-label]="i18n.t('nav.create')" [title]="i18n.t('nav.create')">
+        <span class="icon" aria-hidden="true">➕</span>
+      </button>
+      <a routerLink="/favorites" class="nav-item" [class.active]="isActive('favorites')" [attr.aria-current]="isActive('favorites') ? 'page' : null">
+        <span class="icon" aria-hidden="true">⭐</span>
         <span class="label">{{ i18n.t('nav.favorites') }}</span>
+      </a>
+      <a routerLink="/profile" class="nav-item" [class.active]="isActive('profile')" [attr.aria-current]="isActive('profile') ? 'page' : null">
+        <span class="icon" aria-hidden="true">👤</span>
+        <span class="label">{{ i18n.t('nav.profile') }}</span>
       </a>
     </nav>
   `,
@@ -143,8 +148,17 @@ import { I18nService } from '../services/i18n.service';
 })
 export class MobileNavComponent {
   protected readonly i18n = inject(I18nService);
+  private readonly router = inject(Router);
+
+  readonly activeTab = input<MobileTab>('events');
+
+  protected isActive(tab: 'events' | 'meetups' | 'favorites' | 'profile'): boolean {
+    const active = this.activeTab();
+    // Сообщества по интересам — часть раздела «Вместе»
+    return tab === 'meetups' ? active === 'meetups' || active === 'interests' : active === tab;
+  }
 
   createEvent(): void {
-    window.location.href = '/create-event';
+    void this.router.navigate(['/create-event']);
   }
 }

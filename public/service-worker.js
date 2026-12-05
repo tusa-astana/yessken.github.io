@@ -1,104 +1,71 @@
-const CACHE_NAME = 'tusa-v1';
-const urlsToCache = [
-  '/yessken.github.io/',
-  '/yessken.github.io/index.html',
-  '/yessken.github.io/manifest.webmanifest'
-];
+// Network-first: свежая версия приложения важнее кеша, кеш нужен только при отсутствии сети.
+// Базовый путь берётся из scope регистрации, поэтому работает и в корне домена, и в подпапке.
+const CACHE_NAME = 'astana-party-v2';
+const BASE = new URL(self.registration.scope).pathname;
+const OFFLINE_FALLBACK = BASE + 'index.html';
 
-self.addEventListener('install', event => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(urlsToCache).catch(() => {
-        // Network may fail, that's ok for initial install
-        return Promise.resolve();
-      });
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll([BASE, OFFLINE_FALLBACK]))
+      .catch(() => undefined)
   );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', event => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    })
+    caches.keys()
+      .then((names) => Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') {
-    return;
-  }
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  // Чужие домены (Telegram, Firebase, тайлы карты) и API не трогаем.
+  if (url.origin !== self.location.origin || url.pathname.startsWith(BASE + 'api/')) return;
 
   event.respondWith(
-    caches.match(event.request).then(response => {
-      if (response) {
-        return response;
-      }
-
-      return fetch(event.request).then(response => {
-        if (!response || response.status !== 200 || response.type === 'error') {
-          return response;
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         }
-
-        const responseToCache = response.clone();
-        caches.open(CACHE_NAME).then(cache => {
-          cache.put(event.request, responseToCache);
-        });
-
         return response;
-      }).catch(() => {
-        // Return cached response or offline page
-        return caches.match(event.request) ||
-               caches.match('/yessken.github.io/index.html');
-      });
-    })
+      })
+      .catch(async () => (await caches.match(request)) || (request.mode === 'navigate' ? caches.match(OFFLINE_FALLBACK) : undefined) || Response.error())
   );
 });
 
-// Handle push notifications
-self.addEventListener('push', event => {
+self.addEventListener('push', (event) => {
   if (!event.data) return;
-
   try {
     const data = event.data.json();
-    const options = {
-      body: data.body || 'Новое уведомление от TUSA',
-      icon: '/icon-192x192.png',
-      badge: '/icon-192x192.png',
-      tag: data.tag || 'tusa-notification',
-      requireInteraction: data.requireInteraction || false,
-      data: data.data || {}
-    };
-
     event.waitUntil(
-      self.registration.showNotification(data.title || 'TUSA', options)
+      self.registration.showNotification(data.title || 'Astana Party', {
+        body: data.body || 'Новое уведомление от Astana Party',
+        tag: data.tag || 'astana-party-notification',
+        requireInteraction: data.requireInteraction || false,
+        data: data.data || {},
+      })
     );
   } catch (error) {
     console.error('Push notification error:', error);
   }
 });
 
-// Handle notification clicks
-self.addEventListener('notificationclick', event => {
+self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clientList => {
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
-        if (client.url === '/' && 'focus' in client) {
-          return client.focus();
-        }
+        if ('focus' in client) return client.focus();
       }
-      if (clients.openWindow) {
-        return clients.openWindow('/');
-      }
+      if (clients.openWindow) return clients.openWindow(BASE);
     })
   );
 });

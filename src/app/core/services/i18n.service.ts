@@ -7,6 +7,8 @@ export type TranslationKey =
   | 'nav.meetups'
   | 'nav.interests'
   | 'nav.favorites'
+  | 'nav.games'
+  | 'nav.create'
   | 'trending.title'
   | 'trending.subtitle'
   | 'meetups.peoplePlansKicker'
@@ -253,6 +255,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'nav.meetups': 'Вместе',
     'nav.interests': 'По интересам',
     'nav.favorites': 'Избранное',
+    'nav.games': 'Игры',
+    'nav.create': 'Создать',
     'trending.title': '🔥 Популярные события',
     'trending.subtitle': 'Самые активные события на этой неделе',
     'meetups.peoplePlansKicker': 'ОТ УЧАСТНИКОВ',
@@ -498,6 +502,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'nav.meetups': 'Бірге',
     'nav.interests': 'Қызығушылықтар',
     'nav.favorites': 'Таңдамалы',
+    'nav.games': 'Ойындар',
+    'nav.create': 'Құру',
     'trending.title': '🔥 Танымал іс-шақтар',
     'trending.subtitle': 'Бұл аптадағы ең белсенді іс-шақтар',
     'meetups.peoplePlansKicker': 'ҚАТЫСУШЫЛАРДАН',
@@ -743,6 +749,8 @@ const translations: Record<Locale, Record<TranslationKey, string>> = {
     'nav.meetups': 'Together',
     'nav.interests': 'Interests',
     'nav.favorites': 'Favorites',
+    'nav.games': 'Games',
+    'nav.create': 'Create',
     'trending.title': '🔥 Popular Events',
     'trending.subtitle': 'Most active events this week',
     'meetups.peoplePlansKicker': 'FROM THE COMMUNITY',

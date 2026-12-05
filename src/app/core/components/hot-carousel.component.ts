@@ -35,7 +35,7 @@ import type { EventItem } from '../types/event.model';
                 <h4>{{ event.title }}</h4>
                 <p class="time">⏰ {{ event.time }} • {{ event.date }}</p>
                 <p class="place">📍 {{ event.place }}</p>
-                <p class="price">{{ event.price === 0 ? 'Бесплатно' : event.price + ' ₸' }}</p>
+                <p class="price">{{ event.price === 0 ? 'Бесплатно' : event.price ? event.price + ' ₸' : 'Цена у организатора' }}</p>
               </div>
             </a>
           }

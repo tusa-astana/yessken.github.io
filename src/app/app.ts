@@ -12,6 +12,8 @@ import { OnboardingComponent } from './core/components/onboarding.component';
 import { ToastContainerComponent } from './core/components/toast-container.component';
 import { MobileNavComponent } from './core/components/mobile-nav.component';
 
+export type AppTab = 'events' | 'meetups' | 'favorites' | 'games' | 'profile' | 'calendar' | 'interests';
+
 interface Breadcrumb {
   key: TranslationKey;
   url?: string;
@@ -30,7 +32,7 @@ export class App implements OnInit {
   protected readonly theme = inject(ThemeService);
   private readonly pwa = inject(PwaService);
   protected readonly breadcrumbs = signal<Breadcrumb[]>([]);
-  protected readonly activeTab = signal<'interests' | 'events' | 'calendar' | 'meetups' | 'profile' | null>('interests');
+  protected readonly activeTab = signal<AppTab>('events');
   protected readonly garlandBulbs = Array.from({ length: 14 }, (_, index) => index);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -90,20 +92,22 @@ export class App implements OnInit {
 
   private updateNavigationChrome(url: string): void {
     this.breadcrumbs.set(this.createBreadcrumbs(url));
-    const section = url.split('/').filter(Boolean)[0] ?? 'interests';
-    const activeTab = section === 'calendar' ? 'calendar'
+    const section = url.split('/').filter(Boolean)[0] ?? 'events';
+    const activeTab: AppTab = section === 'calendar' ? 'calendar'
       : section === 'interests' ? 'interests'
       : section === 'meetups' || section === 'tg-groups' ? 'meetups'
-      : ['profile', 'create-event'].includes(section) ? 'profile'
+      : section === 'favorites' ? 'favorites'
+      : section === 'games' ? 'games'
+      : ['profile', 'my-tickets', 'orders', 'create-event'].includes(section) ? 'profile'
       : 'events';
     this.activeTab.set(activeTab);
-    const isPrimaryRoute = url === '/' || (['interests', 'events', 'meetups', 'profile'].includes(section) && url.split('/').filter(Boolean).length === 1);
+    const isPrimaryRoute = url === '/' || (['interests', 'events', 'meetups', 'favorites', 'games', 'profile'].includes(section) && url.split('/').filter(Boolean).length === 1);
     this.telegram.setBackButtonVisible(!isPrimaryRoute);
   }
 
   private createBreadcrumbs(url: string): Breadcrumb[] {
     const segments = url.split('/').filter(Boolean);
-    if (segments.length === 1 && ['events', 'meetups', 'interests', 'calendar', 'profile'].includes(segments[0])) return [];
+    if (segments.length === 1 && ['events', 'meetups', 'interests', 'favorites', 'games', 'calendar', 'profile'].includes(segments[0])) return [];
     if (segments[0] === 'events' && segments.length >= 2) {
       const trail: Breadcrumb[] = [{ key: 'breadcrumb.events', url: '/events' }];
       if (segments.length === 2) trail.push({ key: 'breadcrumb.event' });

@@ -72,7 +72,7 @@ describe('EventsListComponent', () => {
       event('later-title', 'Jazz evening', '', '2026-12-10'),
       event('earlier-title', 'Jazz workshop', '', '2026-12-05'),
     ]);
-    fixture.componentInstance.searchQuery = 'jazz';
+    fixture.componentInstance.searchQuery.set('jazz');
 
     expect(fixture.componentInstance.filteredEvents().map((item) => item.id))
       .toEqual(['earlier-title', 'later-title', 'description']);

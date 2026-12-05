@@ -11,9 +11,9 @@ export class PwaService {
       return;
     }
 
-    navigator.serviceWorker.register('/yessken.github.io/service-worker.js')
+    navigator.serviceWorker.register(new URL('service-worker.js', document.baseURI).href)
       .then(registration => {
-        console.log('ServiceWorker registration successful:', registration);
+        void registration;
       })
       .catch(err => {
         console.log('ServiceWorker registration failed:', err);
