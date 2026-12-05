@@ -226,6 +226,10 @@ export class ProfileComponent implements OnInit {
 
   donate(): void {
     const url = 'https://t.me/astana_party_bot?start=donate';
-    if (!this.telegram.openTelegramLink(url) && typeof window !== 'undefined') window.location.href = url;
+    if (this.telegram.isInTelegram) {
+      this.telegram.openTelegramLink(url);
+    } else {
+      window.open(url, '_blank');
+    }
   }
 }
