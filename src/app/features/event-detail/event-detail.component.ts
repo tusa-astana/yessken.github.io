@@ -333,13 +333,11 @@ export class EventDetailComponent implements OnInit {
 
   supportDeveloper(): void {
     if (this.telegram.isInTelegram) {
-      // In Telegram: Use TG Payments
-      this.telegram.openInvoice('https://t.me/xanoq/32', (status) => {
-        if (status === 'paid') {
-          this.shareLabel.set('Спасибо за поддержку! 💙');
-          setTimeout(() => this.shareLabel.set(''), 3000);
-        }
-      });
+      // In Telegram: Open bot with /donate command
+      const url = 'https://t.me/astana_party_bot?start=donate';
+      this.telegram.openTelegramLink(url);
+      this.shareLabel.set('Открыт бот для поддержки');
+      setTimeout(() => this.shareLabel.set(''), 3000);
     } else {
       // On web: Open Ko-Fi or external support link
       window.open('https://ko-fi.com/yessken', '_blank');
