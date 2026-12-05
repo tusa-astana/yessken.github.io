@@ -18,22 +18,22 @@ interface GameState {
   template: `
     <div class="games-container">
       <div class="game-header">
-        <h1>🎮 Astana Party Games</h1>
-        <p>Guess the Event by Description</p>
+        <h1>🎮 Игры Astana Party</h1>
+        <p>Угадай событие по описанию</p>
       </div>
 
       @if (!gameStarted()) {
         <div class="game-menu">
           <button (click)="startGame()" class="btn-start">
-            🎯 Start Game
+            🎯 Начать игру
           </button>
           <div class="game-info">
-            <h3>How to Play:</h3>
+            <h3>Как играть:</h3>
             <ul>
-              <li>Read the event description</li>
-              <li>Choose the correct event from 4 options</li>
-              <li>Build your winning streak! 🔥</li>
-              <li>Get points for each correct answer</li>
+              <li>Прочитай описание события</li>
+              <li>Выбери правильное событие из 4 вариантов</li>
+              <li>Собирай серию побед! 🔥</li>
+              <li>Получай очки за каждый правильный ответ</li>
             </ul>
           </div>
         </div>
@@ -41,17 +41,17 @@ interface GameState {
         <div class="game-board">
           <div class="game-score">
             <div class="score-item">
-              <span>Score</span>
+              <span>Очки</span>
               <strong>{{ gameState().score }}</strong>
             </div>
             <div class="score-item">
-              <span>Streak 🔥</span>
+              <span>Серия 🔥</span>
               <strong>{{ gameState().streak }}</strong>
             </div>
           </div>
 
           <div class="question">
-            <h2>What event is this?</h2>
+            <h2>Какое это событие?</h2>
             <div class="description">
               "{{ gameState().currentEvent!.description }}"
             </div>
@@ -82,40 +82,40 @@ interface GameState {
 
           @if (selectedAnswer() !== null) {
             <button (click)="nextQuestion()" class="btn-next">
-              Next Question →
+              Следующий вопрос →
             </button>
           }
         </div>
       } @else {
         <div class="game-over">
-          <h2>🏆 Game Over!</h2>
+          <h2>🏆 Игра окончена!</h2>
           <div class="final-score">
             <div class="score-display">
-              <span>Final Score</span>
+              <span>Финальный счёт</span>
               <strong>{{ gameState().score }}</strong>
             </div>
             <div class="streak-display">
-              <span>Best Streak</span>
+              <span>Лучшая серия</span>
               <strong>{{ gameState().streak }}</strong>
             </div>
           </div>
 
           <div class="game-result">
             @if (gameState().score >= 50) {
-              <p>🌟 Outstanding! You're an event expert!</p>
+              <p>🌟 Отлично! Ты эксперт по событиям!</p>
             } @else if (gameState().score >= 30) {
-              <p>😊 Good job! Keep playing to improve!</p>
+              <p>😊 Хорошо! Играй ещё, чтобы улучшить результат!</p>
             } @else {
-              <p>💪 Not bad! Try again!</p>
+              <p>💪 Неплохо! Попробуй ещё раз!</p>
             }
           </div>
 
           <div class="game-actions">
             <button (click)="startGame()" class="btn-restart">
-              🔄 Play Again
+              🔄 Играть снова
             </button>
             <button (click)="goHome()" class="btn-home">
-              🏠 Back to Events
+              🏠 К событиям
             </button>
           </div>
         </div>
