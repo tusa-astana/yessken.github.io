@@ -279,6 +279,7 @@ interface GameState {
       font-size: 0.95rem;
       transition: all 0.2s ease;
       position: relative;
+      color: #333;
     }
 
     .option-btn:hover:not(:disabled) {
