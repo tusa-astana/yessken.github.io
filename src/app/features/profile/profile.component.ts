@@ -32,7 +32,7 @@ import type { OrganizerSubscriptionOffer, OrganizerSubscriptionStatus } from '..
         <section class="user-card guest-card">
           <span class="avatar avatar-fallback" aria-hidden="true">T</span>
           <div class="user-details"><span class="connected">Гостевой режим</span><h2>Откройте Astana Party в Telegram</h2><p>Чтобы управлять профилем, подпиской и донатом, войдите через бота.</p></div>
-          <a class="telegram-mark" href="https://t.me/tusa_astana_bot" aria-label="Открыть бота Astana Party">↗</a>
+          <a class="telegram-mark" href="https://t.me/astana_party_bot" aria-label="Открыть бота Astana Party">↗</a>
         </section>
       }
 
@@ -220,12 +220,12 @@ export class ProfileComponent implements OnInit {
 
   subscribe(): void {
     if (!this.offer()?.available) return;
-    const url = 'https://t.me/tusa_astana_bot?start=subscribe_pro';
+    const url = 'https://t.me/astana_party_bot?start=subscribe_pro';
     if (!this.telegram.openTelegramLink(url) && typeof window !== 'undefined') window.location.href = url;
   }
 
   donate(): void {
-    const url = 'https://t.me/tusa_astana_bot?start=donate';
+    const url = 'https://t.me/astana_party_bot?start=donate';
     if (!this.telegram.openTelegramLink(url) && typeof window !== 'undefined') window.location.href = url;
   }
 }

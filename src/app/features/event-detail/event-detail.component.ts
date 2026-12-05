@@ -75,7 +75,7 @@ import QRCode from 'qrcode';
               [disabled]="goingLoading() || ev.isDemo || !telegram.isInTelegram">
               {{ goingLoading() ? i18n.t('events.details.rsvpSaving') : (ev.userGoing ? i18n.t('events.details.rsvpSaved') : i18n.t('events.details.rsvp')) }}
             </button>
-            @if (!telegram.isInTelegram && !ev.isDemo) { <a class="telegram-hint" href="https://t.me/tusa_astana_bot">{{ i18n.t('events.details.telegramPrompt') }}</a> }
+            @if (!telegram.isInTelegram && !ev.isDemo) { <a class="telegram-hint" href="https://t.me/astana_party_bot">{{ i18n.t('events.details.telegramPrompt') }}</a> }
             @if (goingError()) { <p class="going-error" role="alert">{{ i18n.t('events.details.rsvpError') }}</p> }
           </div>
           <button type="button" class="btn-share" (click)="share(ev)">{{ shareLabel() || i18n.t('events.details.share') }}</button>

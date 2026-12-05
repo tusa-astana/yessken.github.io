@@ -35,7 +35,7 @@ import { RouterLink } from '@angular/router';
       </section>
       <section aria-labelledby="refunds">
         <h2 id="refunds">Оплата и поддержка</h2>
-        <p>Цифровые услуги в Mini App оплачиваются только Telegram Stars после подтверждения условий. По вопросам Stars-оплаты или возврата напишите боту <a href="https://t.me/tusa_astana_bot?start=paysupport">@tusa_astana_bot</a> команду <strong>/paysupport</strong>. Запрос на возврат сам по себе не означает, что возврат уже выполнен; результат подтверждается Telegram.</p>
+        <p>Цифровые услуги в Mini App оплачиваются только Telegram Stars после подтверждения условий. По вопросам Stars-оплаты или возврата напишите боту <a href="https://t.me/astana_party_bot?start=paysupport">@astana_party_bot</a> команду <strong>/paysupport</strong>. Запрос на возврат сам по себе не означает, что возврат уже выполнен; результат подтверждается Telegram.</p>
       </section>
       <p class="version">Версия условий: 5 ноября 2026 года.</p>
       <a class="back" routerLink="/events">Вернуться к событиям</a>

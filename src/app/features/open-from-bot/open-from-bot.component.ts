@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
     <div class="open-from-bot">
       <h1>Astana Party</h1>
       <p>Откройте Astana Party в Telegram, чтобы находить события в Астане и получать билеты без регистрации и паролей.</p>
-      <a class="tg-link" href="https://t.me/tusa_astana_bot" target="_blank" rel="noopener">Открыть приложение</a>
+      <a class="tg-link" href="https://t.me/astana_party_bot" target="_blank" rel="noopener">Открыть приложение</a>
     </div>
   `,
   styles: [

@@ -16,14 +16,14 @@ import { TelegramService } from '../../core/services/telegram.service';
 
         @if (!telegram.isInTelegram && !userLoggedIn()) {
           <div class="login-widget">
-            <div id="telegram-login-tusa_astana_bot"
+            <div id="telegram-login-astana_party_bot"
                  data-size="large"
                  data-userpic="true"
                  data-radius="20"
                  data-auth-url="https://tusa-7589f.web.app/?authenticated=true">
             </div>
           </div>
-          <p class="login-hint">🤖 Or open Astana Party Bot: <a href="https://t.me/tusa_astana_bot" target="_blank">@tusa_astana_bot</a></p>
+          <p class="login-hint">🤖 Or open Astana Party Bot: <a href="https://t.me/astana_party_bot" target="_blank">@astana_party_bot</a></p>
         } @else if (userLoggedIn()) {
           <div class="user-profile">
             <div class="user-avatar" [style.background-image]="'url(' + telegram.user?.photo_url + ')'"></div>
@@ -208,7 +208,7 @@ export class LoginComponent implements OnInit {
       // Trigger widget rendering
       if ((window as any).Telegram?.Login?.render) {
         (window as any).Telegram.Login.render(
-          document.getElementById('telegram-login-tusa_astana_bot')
+          document.getElementById('telegram-login-astana_party_bot')
         );
       }
     };

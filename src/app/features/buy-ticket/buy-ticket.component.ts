@@ -28,7 +28,7 @@ import type { EventItem } from '../../core/types/event.model';
           <div>
             <strong>RSVP — не билет и не бронь.</strong>
             <p>{{ i18n.t('checkout.hint') }}</p>
-            <a class="support-link" href="https://t.me/tusa_astana_bot?start=paysupport">{{ i18n.t('checkout.support') }} <span aria-hidden="true">↗</span></a>
+            <a class="support-link" href="https://t.me/astana_party_bot?start=paysupport">{{ i18n.t('checkout.support') }} <span aria-hidden="true">↗</span></a>
           </div>
         </aside>
         <a routerLink="/events" class="back-link">← К афише</a>

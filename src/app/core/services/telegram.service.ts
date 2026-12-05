@@ -37,7 +37,7 @@ export interface TelegramMainButton {
 
 @Injectable({ providedIn: 'root' })
 export class TelegramService {
-  private readonly botUsername = 'tusa_astana_bot';
+  private readonly botUsername = 'astana_party_bot';
 
   /** Включить для теста в браузере: открой ?mock=1 */
   get forceApp(): boolean {

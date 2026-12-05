@@ -39,7 +39,7 @@ export class PaymentService {
     // Placeholder invoice URL - requires backend Telegram Payments setup
     // Format: https://t.me/{BOT_USERNAME}?start=invoice_{eventId}_{amount}
     const description = `Поддержать организатора: ${organizerName}`;
-    return `https://t.me/tusa_astana_bot?start=donate_${eventId}_${amount}`;
+    return `https://t.me/astana_party_bot?start=donate_${eventId}_${amount}`;
   }
 
   private recordDonation(eventId: string, amount: number): void {
